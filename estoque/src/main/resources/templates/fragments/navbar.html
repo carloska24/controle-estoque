@@ -14,6 +14,7 @@
 
   <div sec:authorize="hasRole('ADMIN')"
        class="hidden md:flex items-center gap-4 text-sm text-slate-300 overflow-x-auto">
+    <a th:href="@{/pecas}" class="hover:text-white whitespace-nowrap">Peças</a>
     <a th:href="@{/fabricantes}" class="hover:text-white whitespace-nowrap">Fabricantes</a>
     <a th:href="@{/fornecedores}" class="hover:text-white whitespace-nowrap">Fornecedores</a>
     <a th:href="@{/maquinas}" class="hover:text-white whitespace-nowrap">Máquinas</a>
@@ -21,6 +22,10 @@
   </div>
 
   <div class="flex items-center gap-3">
+    <a th:href="@{/entradas}" sec:authorize="isAuthenticated()"
+       class="text-sm bg-indigo-500/20 text-indigo-200 hover:bg-indigo-500/30 transition-colors px-3 py-1.5 rounded-md whitespace-nowrap">
+      Dar entrada
+    </a>
     <span class="hidden sm:inline text-sm text-slate-300" sec:authentication="name">usuario</span>
     <form th:action="@{/logout}" method="post">
       <button type="submit"

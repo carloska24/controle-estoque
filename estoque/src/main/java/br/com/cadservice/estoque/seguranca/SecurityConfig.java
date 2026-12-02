@@ -29,7 +29,7 @@ public class SecurityConfig {
                 .requestMatchers("/login", "/css/**", "/js/**", "/webjars/**").permitAll()
                 // "Cadastros de apoio" e gestao de usuarios: so ADMIN.
                 .requestMatchers("/usuarios/**", "/fabricantes/**", "/fornecedores/**",
-                        "/maquinas/**", "/posicoes/**").hasRole("ADMIN")
+                        "/maquinas/**", "/posicoes/**", "/pecas/**").hasRole("ADMIN")
                 // Qualquer outra pagina exige estar logado (ADMIN ou OPERADOR).
                 .anyRequest().authenticated()
             )

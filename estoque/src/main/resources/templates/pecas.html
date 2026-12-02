@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Peças - Estoque SMT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100">
+  <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+  <main class="max-w-4xl mx-auto p-4 sm:p-6">
+    <h1 class="text-xl font-semibold text-slate-800 mb-4">Peças</h1>
+
+    <p th:if="${param.criada}"
+       class="mb-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+      Peça cadastrada com o código <strong th:text="${param.criada}">P-00001</strong>.
+    </p>
+
+    <!-- Form de cadastro -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-6">
+      <p th:if="${erro}" class="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+         th:text="${erro}">Erro</p>
+
+      <form th:action="@{/pecas}" method="post" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-medium text-slate-500 mb-1">Nome *</label>
+          <input type="text" name="nome" required
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Código de barras</label>
+          <input type="text" name="codigoBarras"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Part number</label>
+          <input type="text" name="partNumber"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-medium text-slate-500 mb-1">Descrição</label>
+          <textarea name="descricao" rows="2"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Unidade</label>
+          <select name="unidade"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="UN">UN</option>
+            <option value="M">Metro</option>
+            <option value="L">Litro</option>
+            <option value="CX">Caixa</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Fabricante</label>
+          <select name="fabricanteId"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="">Nenhum</option>
+            <option th:each="f : ${fabricantes}" th:value="${f.id}" th:text="${f.nome}">Fabricante</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Fornecedores</label>
+          <div class="border border-slate-300 rounded-lg px-3 py-2 max-h-28 overflow-y-auto space-y-1">
+            <label th:each="f : ${fornecedores}" class="flex items-center gap-2 text-sm text-slate-600">
+              <input type="checkbox" name="fornecedorIds" th:value="${f.id}" />
+              <span th:text="${f.nome}">Fornecedor</span>
+            </label>
+            <p th:if="${#lists.isEmpty(fornecedores)}" class="text-xs text-slate-400">Nenhum cadastrado.</p>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Máquinas compatíveis</label>
+          <div class="border border-slate-300 rounded-lg px-3 py-2 max-h-28 overflow-y-auto space-y-1">
+            <label th:each="m : ${maquinas}" class="flex items-center gap-2 text-sm text-slate-600">
+              <input type="checkbox" name="maquinaIds" th:value="${m.id}" />
+              <span th:text="${m.nome}">Máquina</span>
+            </label>
+            <p th:if="${#lists.isEmpty(maquinas)}" class="text-xs text-slate-400">Nenhuma cadastrada.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input type="checkbox" id="controlaValidade" name="controlaValidade" value="true" />
+          <label for="controlaValidade" class="text-sm text-slate-600">Controla validade</label>
+        </div>
+        <div></div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Ponto de pedido</label>
+          <input type="number" step="0.001" name="pontoPedido"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Quantidade sugerida de compra</label>
+          <input type="number" step="0.001" name="qtdSugerida"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <button type="submit"
+                  class="w-full sm:w-auto bg-gradient-to-r from-indigo-500 to-cyan-400 text-slate-900 font-semibold px-6 py-2.5 rounded-lg hover:brightness-110">
+            Cadastrar peça
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Lista -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 divide-y divide-slate-100">
+      <div th:each="p : ${pecas}" class="flex items-center justify-between px-5 py-3">
+        <div>
+          <p class="font-medium text-slate-700" th:text="${p.nome}">Nome</p>
+          <p class="text-xs text-slate-400">
+            <span class="font-mono" th:text="${p.codigoInterno}">P-00001</span>
+            <span th:if="${p.fabricanteId != null and fabricantesPorId[p.fabricanteId] != null}"
+                  th:text="' · ' + ${fabricantesPorId[p.fabricanteId].nome}"> · Fabricante</span>
+            <span th:if="${p.controlaValidade}" class="text-amber-600"> · controla validade</span>
+          </p>
+        </div>
+      </div>
+      <p th:if="${#lists.isEmpty(pecas)}" class="px-5 py-6 text-center text-slate-400 text-sm">
+        Nenhuma peça cadastrada ainda.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

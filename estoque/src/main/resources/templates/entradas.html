@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Dar entrada - Estoque SMT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100">
+  <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+  <main class="max-w-xl mx-auto p-4 sm:p-6">
+    <h1 class="text-xl font-semibold text-slate-800 mb-4">Dar entrada no estoque</h1>
+
+    <p th:if="${param.registrada}"
+       class="mb-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+      Entrada registrada com sucesso.
+    </p>
+
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <p th:if="${erro}" class="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+         th:text="${erro}">Erro</p>
+
+      <form th:action="@{/entradas}" method="post" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Peça *</label>
+          <select name="pecaId" required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="" disabled selected>Selecione...</option>
+            <option th:each="p : ${pecas}" th:value="${p.id}"
+                    th:text="${p.codigoInterno + ' - ' + p.nome}">Peça</option>
+          </select>
+          <p th:if="${#lists.isEmpty(pecas)}" class="text-xs text-slate-400 mt-1">
+            Nenhuma peça cadastrada ainda.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Quantidade *</label>
+            <input type="number" step="0.001" name="quantidade" required
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Condição *</label>
+            <select name="condicao" required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+              <option value="NOVA">Nova</option>
+              <option value="USADA">Usada</option>
+              <option value="RUIM">Ruim</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Posição *</label>
+          <select name="posicaoId" required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="" disabled selected>Selecione...</option>
+            <option th:each="pos : ${posicoes}" th:value="${pos.id}" th:text="${pos.codigo}">A-02-C</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Lote (opcional)</label>
+            <input type="text" name="numeroLote"
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Validade</label>
+            <input type="date" name="validade"
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Nota fiscal (opcional)</label>
+          <input type="text" name="notaFiscal"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+
+        <button type="submit"
+                class="w-full bg-gradient-to-r from-indigo-500 to-cyan-400 text-slate-900 font-semibold py-2.5 rounded-lg hover:brightness-110">
+          Registrar entrada
+        </button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
