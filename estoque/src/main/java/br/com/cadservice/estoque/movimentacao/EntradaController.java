@@ -5,7 +5,7 @@ import br.com.cadservice.estoque.posicao.PosicaoRepository;
 import br.com.cadservice.estoque.seguranca.UsuarioDetails;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -47,7 +47,7 @@ public class EntradaController {
             entradaService.registrar(pecaId, posicaoId, condicao, quantidade, numeroLote, validade, notaFiscal,
                     principal.getUsuario().getId());
             return "redirect:/entradas?registrada";
-        } catch (DataIntegrityViolationException e) {
+        } catch (DataAccessException e) {
             model.addAttribute("erro",
                     "Não foi possível registrar a entrada. Confira se a peça exige validade e se a quantidade é maior que zero.");
             adicionarListas(model);

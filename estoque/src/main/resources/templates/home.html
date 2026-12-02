@@ -36,17 +36,19 @@
     <!-- Acoes principais: ainda nao implementadas, mas ja no layout final -->
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 opacity-60 cursor-not-allowed">
+      <a th:href="@{/retiradas}"
+         class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md hover:border-rose-200 transition">
         <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold">↓</div>
         <p class="font-semibold text-slate-700 mt-3">Retirar peça</p>
-        <p class="text-xs text-slate-400 mt-1">Em breve</p>
-      </div>
+        <p class="text-xs text-slate-400 mt-1">Dar saída no estoque</p>
+      </a>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 opacity-60 cursor-not-allowed">
+      <a th:href="@{/entradas}"
+         class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md hover:border-emerald-200 transition">
         <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">↑</div>
         <p class="font-semibold text-slate-700 mt-3">Dar entrada</p>
-        <p class="text-xs text-slate-400 mt-1">Em breve</p>
-      </div>
+        <p class="text-xs text-slate-400 mt-1">Registrar chegada de material</p>
+      </a>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 opacity-60 cursor-not-allowed">
         <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">🔍</div>
@@ -57,7 +59,7 @@
     </section>
 
     <p class="text-center text-slate-400 text-xs mt-8">
-      Etapa 1.2 concluída: login e perfis. As telas acima chegam nas próximas etapas.
+      Etapa 1.5 concluída: retirada, autorização de peça usada e devolução.
     </p>
   </main>
 </body>

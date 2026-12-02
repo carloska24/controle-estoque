@@ -41,6 +41,37 @@ public class Movimentacao {
         return m;
     }
 
+    public static Movimentacao saida(Long pecaId, Long loteId, Long posicaoId, String condicao,
+            BigDecimal quantidade, Long maquinaId, String motivo, Long usuarioId, Long autorizadoPor) {
+        Movimentacao m = new Movimentacao();
+        m.pecaId = pecaId;
+        m.loteId = loteId;
+        m.posicaoId = posicaoId;
+        m.tipo = "SAIDA";
+        m.condicao = condicao;
+        m.quantidade = quantidade;
+        m.maquinaId = maquinaId;
+        m.motivo = motivo;
+        m.usuarioId = usuarioId;
+        m.autorizadoPor = autorizadoPor;
+        m.dataHora = Instant.now();
+        return m;
+    }
+
+    public static Movimentacao devolucao(Movimentacao origem, BigDecimal quantidade, Long usuarioId) {
+        Movimentacao m = new Movimentacao();
+        m.pecaId = origem.pecaId;
+        m.loteId = origem.loteId;
+        m.posicaoId = origem.posicaoId;
+        m.tipo = "DEVOLUCAO";
+        m.condicao = origem.condicao;
+        m.quantidade = quantidade;
+        m.usuarioId = usuarioId;
+        m.saidaOrigemId = origem.id;
+        m.dataHora = Instant.now();
+        return m;
+    }
+
     public Long getId() {
         return id;
     }

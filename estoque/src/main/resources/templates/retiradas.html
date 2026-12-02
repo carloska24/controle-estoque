@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Retirar peça - Estoque SMT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100">
+  <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+  <main class="max-w-xl mx-auto p-4 sm:p-6">
+    <h1 class="text-xl font-semibold text-slate-800 mb-4">Retirar peça</h1>
+
+    <p th:if="${param.registrada}"
+       class="mb-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+      Retirada registrada com sucesso.
+    </p>
+
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <p th:if="${erro}" class="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+         th:text="${erro}">Erro</p>
+
+      <form th:action="@{/retiradas}" method="post" class="space-y-4" id="form-retirada">
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Peça *</label>
+          <select name="pecaId" required
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="" disabled selected>Selecione...</option>
+            <option th:each="p : ${pecas}" th:value="${p.id}"
+                    th:text="${p.codigoInterno + ' - ' + p.nome + ' (saldo: ' + (saldoPorPeca[p.id] ?: 0) + ')'}">
+              Peça
+            </option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Quantidade *</label>
+            <input type="number" step="0.001" name="quantidade" required
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Condição *</label>
+            <select name="condicao" id="condicao" required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+              <option value="NOVA">Nova</option>
+              <option value="USADA">Usada</option>
+              <option value="RUIM">Ruim</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Máquina de destino *</label>
+            <select name="maquinaId" required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+              <option value="" disabled selected>Selecione...</option>
+              <option th:each="m : ${maquinas}" th:value="${m.id}" th:text="${m.nome}">Máquina</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Motivo *</label>
+            <select name="motivo" required
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+              <option th:each="motivo : ${motivos}" th:value="${motivo}" th:text="${motivo}">Motivo</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- So aparece quando a condicao for USADA e quem esta logado NAO for ADMIN
+             (se for ADMIN, a autorizacao e automatica -- fica registrada mesmo assim). -->
+        <div id="bloco-autorizacao" sec:authorize="hasRole('OPERADOR')"
+             class="hidden border border-amber-200 bg-amber-50 rounded-lg p-3 space-y-3">
+          <p class="text-xs text-amber-700">
+            Retirada de peça <strong>usada</strong> exige autorização de um administrador.
+            Peça o administrador para digitar o login e a senha dele aqui:
+          </p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Login do admin</label>
+              <input type="text" name="adminLogin"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Senha do admin</label>
+              <input type="password" name="adminSenha"
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit"
+                class="w-full bg-gradient-to-r from-rose-500 to-amber-400 text-slate-900 font-semibold py-2.5 rounded-lg hover:brightness-110">
+          Retirar
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // So mostra o bloco de autorizacao quando a condicao escolhida for USADA.
+    const selectCondicao = document.getElementById('condicao');
+    const blocoAutorizacao = document.getElementById('bloco-autorizacao');
+    if (selectCondicao && blocoAutorizacao) {
+      const atualizar = () => blocoAutorizacao.classList.toggle('hidden', selectCondicao.value !== 'USADA');
+      selectCondicao.addEventListener('change', atualizar);
+      atualizar();
+    }
+  </script>
+</body>
+</html>
