@@ -56,7 +56,7 @@ public class EntradaController {
     }
 
     private void adicionarListas(Model model) {
-        model.addAttribute("pecas", pecaRepository.findAll());
-        model.addAttribute("posicoes", posicaoRepository.findAll());
+        model.addAttribute("pecas", pecaRepository.findByAtivoTrueOrderByNomeAsc());
+        model.addAttribute("posicoes", posicaoRepository.findByAtivoTrueOrderByCodigoAsc());
     }
 }

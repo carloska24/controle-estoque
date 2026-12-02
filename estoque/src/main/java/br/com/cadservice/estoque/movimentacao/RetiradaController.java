@@ -60,7 +60,7 @@ public class RetiradaController {
             retiradaService.registrar(pecaId, condicao, quantidade, maquinaId, motivo,
                     principal.getUsuario().getId(), autorizadoPor);
             return "redirect:/retiradas?registrada";
-        } catch (AutorizacaoNecessariaException | SaldoInsuficienteException e) {
+        } catch (AutorizacaoNecessariaException | SaldoInsuficienteException | IllegalArgumentException e) {
             model.addAttribute("erro", e.getMessage());
             adicionarListas(model);
             return "retiradas";
@@ -72,8 +72,8 @@ public class RetiradaController {
     }
 
     private void adicionarListas(Model model) {
-        model.addAttribute("pecas", pecaRepository.findAll());
-        model.addAttribute("maquinas", maquinaRepository.findAll());
+        model.addAttribute("pecas", pecaRepository.findByAtivoTrueOrderByNomeAsc());
+        model.addAttribute("maquinas", maquinaRepository.findByAtivoTrueOrderByNomeAsc());
         model.addAttribute("motivos", MOTIVOS);
 
         Map<Long, BigDecimal> saldoPorPeca = new HashMap<>();

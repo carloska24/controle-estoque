@@ -74,8 +74,8 @@ public class PecaController {
     }
 
     private void adicionarListasDoFormulario(Model model) {
-        model.addAttribute("fabricantes", fabricanteRepository.findAll());
-        model.addAttribute("fornecedores", fornecedorRepository.findAll());
-        model.addAttribute("maquinas", maquinaRepository.findAll());
+        model.addAttribute("fabricantes", fabricanteRepository.findByAtivoTrueOrderByNomeAsc());
+        model.addAttribute("fornecedores", fornecedorRepository.findByAtivoTrueOrderByNomeAsc());
+        model.addAttribute("maquinas", maquinaRepository.findByAtivoTrueOrderByNomeAsc());
     }
 }

@@ -29,6 +29,17 @@ public class RetiradaService {
     public List<Movimentacao> registrar(Long pecaId, String condicao, BigDecimal quantidade, Long maquinaId,
             String motivo, Long usuarioId, Long autorizadoPor) {
 
+        // Sem essas checagens, quantidade 0 (ou negativa) nao gravaria
+        // nenhuma linha e mesmo assim pareceria "retirada com sucesso".
+        if (quantidade == null || quantidade.signum() <= 0) {
+            throw new IllegalArgumentException("A quantidade deve ser maior que zero.");
+        }
+        // Peca RUIM nao vai para maquina: sai do estoque por ajuste
+        // (descarte/devolucao ao fornecedor). A view v_peps nem lista RUIM.
+        if (!"NOVA".equals(condicao) && !"USADA".equals(condicao)) {
+            throw new IllegalArgumentException("Só é possível retirar peça NOVA ou USADA.");
+        }
+
         List<LinhaPeps> linhas = jdbcTemplate.query(
                 "SELECT lote_id, posicao_id, saldo FROM v_peps WHERE peca_id = ? AND condicao = ? ORDER BY ordem",
                 (rs, rowNum) -> new LinhaPeps(rs.getLong("lote_id"), rs.getLong("posicao_id"),

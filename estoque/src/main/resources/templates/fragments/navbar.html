@@ -1,7 +1,7 @@
 <!-- Barra de topo reaproveitada em todas as paginas logadas.
      th:fragment nomeia este trecho para ser incluido com th:replace. -->
 <nav th:fragment="navbar"
-     class="bg-slate-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between shadow-md">
+     class="bg-slate-900 text-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between shadow-md">
   <div class="flex items-center gap-2">
     <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-bold text-slate-900">
       E
@@ -40,5 +40,19 @@
         Sair
       </button>
     </form>
+  </div>
+
+  <!-- So no celular: segunda linha com os links que acima ficam escondidos
+       (hidden md:flex). Rola para o lado se nao couber na tela. -->
+  <div class="md:hidden w-full flex items-center gap-5 text-sm text-slate-300 overflow-x-auto pt-3 mt-3 border-t border-slate-800 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <a th:href="@{/buscar}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Buscar</a>
+    <a th:href="@{/devolucoes}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Devolução</a>
+    <span sec:authorize="hasRole('ADMIN')" class="flex items-center gap-5">
+      <a th:href="@{/pecas}" class="hover:text-white whitespace-nowrap">Peças</a>
+      <a th:href="@{/fabricantes}" class="hover:text-white whitespace-nowrap">Fabricantes</a>
+      <a th:href="@{/fornecedores}" class="hover:text-white whitespace-nowrap">Fornecedores</a>
+      <a th:href="@{/maquinas}" class="hover:text-white whitespace-nowrap">Máquinas</a>
+      <a th:href="@{/posicoes}" class="hover:text-white whitespace-nowrap">Posições</a>
+    </span>
   </div>
 </nav>

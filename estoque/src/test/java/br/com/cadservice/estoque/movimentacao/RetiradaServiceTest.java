@@ -133,6 +133,34 @@ class RetiradaServiceTest {
     }
 
     @Test
+    void retiradaComQuantidadeZeroEhRecusada() {
+        Usuario usuario = usuarioDeTeste();
+        Peca peca = pecaDeTeste(usuario);
+        Maquina maquina = maquinaDeTeste();
+
+        assertThatThrownBy(() -> retiradaService.registrar(peca.getId(), "NOVA", BigDecimal.ZERO,
+                maquina.getId(), "CORRETIVA", usuario.getId(), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("maior que zero");
+    }
+
+    @Test
+    void retiradaDePecaRuimEhRecusada() {
+        Usuario usuario = usuarioDeTeste();
+        Peca peca = pecaDeTeste(usuario);
+        Posicao posicao = posicaoDeTeste();
+        Maquina maquina = maquinaDeTeste();
+
+        entradaService.registrar(peca.getId(), posicao.getId(), "RUIM", new BigDecimal("2"), "LOTE-RUIM",
+                null, null, usuario.getId());
+
+        assertThatThrownBy(() -> retiradaService.registrar(peca.getId(), "RUIM", new BigDecimal("1"),
+                maquina.getId(), "OUTROS", usuario.getId(), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("NOVA ou USADA");
+    }
+
+    @Test
     void retiradaDePecaUsadaComAutorizacaoFunciona() {
         Usuario usuario = usuarioDeTeste();
         Peca peca = pecaDeTeste(usuario);
