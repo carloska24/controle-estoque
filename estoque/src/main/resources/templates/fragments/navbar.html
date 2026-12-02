@@ -13,6 +13,7 @@
   </div>
 
   <div class="hidden md:flex items-center gap-4 text-sm text-slate-300 overflow-x-auto">
+    <a th:href="@{/buscar}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Buscar</a>
     <a th:href="@{/devolucoes}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Devolução</a>
     <span sec:authorize="hasRole('ADMIN')" class="flex items-center gap-4">
       <a th:href="@{/pecas}" class="hover:text-white whitespace-nowrap">Peças</a>

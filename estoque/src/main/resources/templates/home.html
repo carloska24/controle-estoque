@@ -50,16 +50,17 @@
         <p class="text-xs text-slate-400 mt-1">Registrar chegada de material</p>
       </a>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 opacity-60 cursor-not-allowed">
+      <a th:href="@{/buscar}"
+         class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md hover:border-indigo-200 transition">
         <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">🔍</div>
         <p class="font-semibold text-slate-700 mt-3">Buscar peças</p>
-        <p class="text-xs text-slate-400 mt-1">Em breve</p>
-      </div>
+        <p class="text-xs text-slate-400 mt-1">Pesquisar por nome, código, fabricante...</p>
+      </a>
 
     </section>
 
     <p class="text-center text-slate-400 text-xs mt-8">
-      Etapa 1.5 concluída: retirada, autorização de peça usada e devolução.
+      Etapa 1.6 concluída: pesquisa de peças e telas responsivas.
     </p>
   </main>
 </body>
