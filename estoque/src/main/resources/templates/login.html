@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Entrar - Estoque SMT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-slate-900 p-4"
+      style="background-image: radial-gradient(circle at 20% 20%, rgba(99,102,241,0.25), transparent 40%),
+                               radial-gradient(circle at 80% 80%, rgba(34,211,238,0.2), transparent 40%);">
+
+  <div class="w-full max-w-sm">
+
+    <div class="text-center mb-6">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center text-2xl font-bold text-slate-900 shadow-lg shadow-indigo-500/30">
+        E
+      </div>
+      <h1 class="text-white text-xl font-semibold mt-3">Estoque de Peças</h1>
+      <p class="text-slate-400 text-sm">Manutenção SMT · CADSERVICE</p>
+    </div>
+
+    <div class="bg-slate-800/80 backdrop-blur border border-slate-700 rounded-2xl p-6 shadow-xl">
+
+      <p th:if="${param.error}"
+         class="mb-4 text-sm text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2">
+        Login ou senha inválidos.
+      </p>
+      <p th:if="${param.saiu}"
+         class="mb-4 text-sm text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2">
+        Você saiu do sistema.
+      </p>
+
+      <form th:action="@{/login}" method="post" class="space-y-4">
+        <div>
+          <label for="username" class="block text-xs font-medium text-slate-300 mb-1">Usuário</label>
+          <input id="username" name="username" type="text" required autofocus
+                 class="w-full rounded-lg bg-slate-900 border border-slate-600 text-white px-3 py-2.5
+                        focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent" />
+        </div>
+        <div>
+          <label for="password" class="block text-xs font-medium text-slate-300 mb-1">Senha</label>
+          <input id="password" name="password" type="password" required
+                 class="w-full rounded-lg bg-slate-900 border border-slate-600 text-white px-3 py-2.5
+                        focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent" />
+        </div>
+        <button type="submit"
+                class="w-full bg-gradient-to-r from-indigo-500 to-cyan-400 text-slate-900 font-semibold
+                       py-2.5 rounded-lg hover:brightness-110 active:scale-[0.99] transition">
+          Entrar
+        </button>
+      </form>
+    </div>
+
+    <p class="text-center text-slate-500 text-xs mt-6">Uso interno · rede da empresa</p>
+  </div>
+</body>
+</html>

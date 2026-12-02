@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: estoque
+
+  # Conexao com o PostgreSQL. A senha nunca fica aqui: vem da variavel
+  # de ambiente DB_PASSWORD, que voce configurou no Windows.
+  datasource:
+    url: jdbc:postgresql://localhost:5432/estoque
+    username: estoque_app
+    password: ${DB_PASSWORD}
+
+  # O schema.sql ja foi aplicado manualmente nos bancos estoque e
+  # estoque_teste. O Flyway, ao nao encontrar sua tabela de controle
+  # (flyway_schema_history), "assume" que o que ja existe corresponde
+  # a versao 1 (baseline), em vez de tentar criar tudo de novo.
+  # Migrações futuras (V2, V3...) rodarao normalmente por cima disso.
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 1
+    baseline-description: "Schema inicial (schema.sql)"
+
+  # Em desenvolvimento, desligamos o cache do Thymeleaf: assim toda
+  # alteracao num arquivo .html aparece na hora, sem reiniciar o app.
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Início - Estoque SMT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100">
+
+  <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+  <main class="max-w-5xl mx-auto p-4 sm:p-6">
+
+    <!-- Hero: quem esta logado e com que perfil -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 flex items-center gap-5">
+      <div class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-400
+                  flex items-center justify-center text-white text-2xl font-bold shrink-0"
+           th:text="${#strings.substring(nomeUsuario,0,1)}">
+        A
+      </div>
+      <div>
+        <h1 class="text-xl sm:text-2xl font-semibold text-slate-800">
+          Olá, <span th:text="${nomeUsuario}">Nome</span>
+        </h1>
+        <span class="inline-block mt-1 text-xs font-semibold px-2.5 py-1 rounded-full"
+              th:classappend="${perfilUsuario.name() == 'ADMIN'}
+                              ? 'bg-indigo-100 text-indigo-700'
+                              : 'bg-emerald-100 text-emerald-700'"
+              th:text="${perfilUsuario}">
+          PERFIL
+        </span>
+      </div>
+    </section>
+
+    <!-- Acoes principais: ainda nao implementadas, mas ja no layout final -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 opacity-60 cursor-not-allowed">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold">↓</div>
+        <p class="font-semibold text-slate-700 mt-3">Retirar peça</p>
+        <p class="text-xs text-slate-400 mt-1">Em breve</p>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 opacity-60 cursor-not-allowed">
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">↑</div>
+        <p class="font-semibold text-slate-700 mt-3">Dar entrada</p>
+        <p class="text-xs text-slate-400 mt-1">Em breve</p>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 opacity-60 cursor-not-allowed">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">🔍</div>
+        <p class="font-semibold text-slate-700 mt-3">Buscar peças</p>
+        <p class="text-xs text-slate-400 mt-1">Em breve</p>
+      </div>
+
+    </section>
+
+    <p class="text-center text-slate-400 text-xs mt-8">
+      Etapa 1.2 concluída: login e perfis. As telas acima chegam nas próximas etapas.
+    </p>
+  </main>
+</body>
+</html>
