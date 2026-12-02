@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Fabricantes - Estoque SMT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100">
+  <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+  <main class="max-w-3xl mx-auto p-4 sm:p-6">
+    <h1 class="text-xl font-semibold text-slate-800 mb-4">Fabricantes</h1>
+
+    <!-- Form de cadastro -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-6">
+      <p th:if="${erro}" class="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+         th:text="${erro}">Erro</p>
+      <form th:action="@{/fabricantes}" method="post" class="flex flex-col sm:flex-row gap-3">
+        <input type="text" name="nome" placeholder="Nome do fabricante" required
+               class="flex-1 rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        <button type="submit"
+                class="bg-gradient-to-r from-indigo-500 to-cyan-400 text-slate-900 font-semibold px-5 py-2.5 rounded-lg hover:brightness-110">
+          Adicionar
+        </button>
+      </form>
+    </section>
+
+    <!-- Lista -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 divide-y divide-slate-100">
+      <div th:each="f : ${fabricantes}" class="flex items-center justify-between px-5 py-3">
+        <div>
+          <p class="font-medium text-slate-700" th:text="${f.nome}">Nome</p>
+          <span class="text-xs px-2 py-0.5 rounded-full"
+                th:classappend="${f.ativo} ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'"
+                th:text="${f.ativo} ? 'Ativo' : 'Inativo'">Status</span>
+        </div>
+        <form th:action="@{/fabricantes/{id}/alternar-status(id=${f.id})}" method="post">
+          <button type="submit" class="text-sm text-slate-500 hover:text-slate-800 underline">
+            <span th:text="${f.ativo} ? 'Inativar' : 'Reativar'">Alternar</span>
+          </button>
+        </form>
+      </div>
+      <p th:if="${#lists.isEmpty(fabricantes)}" class="px-5 py-6 text-center text-slate-400 text-sm">
+        Nenhum fabricante cadastrado ainda.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

@@ -28,9 +28,8 @@ public class SecurityConfig {
                 // Pagina de login e arquivos estaticos (css/js) qualquer um acessa.
                 .requestMatchers("/login", "/css/**", "/js/**", "/webjars/**").permitAll()
                 // "Cadastros de apoio" e gestao de usuarios: so ADMIN.
-                // (as telas de cadastro em si vêm nas proximas etapas; a regra
-                // de acesso por perfil ja fica pronta aqui, na rota /usuarios/**)
-                .requestMatchers("/usuarios/**").hasRole("ADMIN")
+                .requestMatchers("/usuarios/**", "/fabricantes/**", "/fornecedores/**",
+                        "/maquinas/**", "/posicoes/**").hasRole("ADMIN")
                 // Qualquer outra pagina exige estar logado (ADMIN ou OPERADOR).
                 .anyRequest().authenticated()
             )
