@@ -57,6 +57,14 @@ public class Usuario {
         return ativo;
     }
 
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
+    }
+
+    public void setSenhaHash(String senhaHash) {
+        this.senhaHash = senhaHash;
+    }
+
     public Instant getCriadoEm() {
         return criadoEm;
     }

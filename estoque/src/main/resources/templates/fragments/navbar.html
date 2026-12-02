@@ -16,6 +16,7 @@
     <a th:href="@{/buscar}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Buscar</a>
     <a th:href="@{/devolucoes}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Devolução</a>
     <span sec:authorize="hasRole('ADMIN')" class="flex items-center gap-4">
+      <a th:href="@{/usuarios}" class="hover:text-white whitespace-nowrap">Usuários</a>
       <a th:href="@{/pecas}" class="hover:text-white whitespace-nowrap">Peças</a>
       <a th:href="@{/fabricantes}" class="hover:text-white whitespace-nowrap">Fabricantes</a>
       <a th:href="@{/fornecedores}" class="hover:text-white whitespace-nowrap">Fornecedores</a>
@@ -48,6 +49,7 @@
     <a th:href="@{/buscar}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Buscar</a>
     <a th:href="@{/devolucoes}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Devolução</a>
     <span sec:authorize="hasRole('ADMIN')" class="flex items-center gap-5">
+      <a th:href="@{/usuarios}" class="hover:text-white whitespace-nowrap">Usuários</a>
       <a th:href="@{/pecas}" class="hover:text-white whitespace-nowrap">Peças</a>
       <a th:href="@{/fabricantes}" class="hover:text-white whitespace-nowrap">Fabricantes</a>
       <a th:href="@{/fornecedores}" class="hover:text-white whitespace-nowrap">Fornecedores</a>
