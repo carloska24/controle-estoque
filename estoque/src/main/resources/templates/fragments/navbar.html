@@ -1,76 +1,126 @@
 <!-- Barra de topo reaproveitada em todas as paginas logadas.
-     th:fragment nomeia este trecho para ser incluido com th:replace. -->
-<nav th:fragment="navbar"
-     class="bg-slate-900 text-white px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between shadow-md">
-  <div class="flex items-center gap-2">
-    <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-bold text-slate-900">
-      E
+     th:fragment nomeia este trecho para ser incluido com th:replace.
+
+     CELULAR (menor que 768 px):
+       linha 1: logo | sino | Menu | Sair
+       linha 2: botoes grandes Retirar e Dar entrada (as acoes mais usadas)
+       Menu: abre uma grade com todos os links (usa <details>, sem JavaScript)
+     PC (768 px ou mais): links na propria barra, como antes.
+     Alvos de toque com no minimo 44 px (recomendacao para dedos / luvas). -->
+<nav th:fragment="navbar" class="relative bg-slate-900 text-white shadow-md">
+
+  <div class="px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+
+    <a th:href="@{/}" class="flex items-center gap-2 min-w-0 min-h-[44px]" aria-label="Início">
+      <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-bold text-slate-900 shrink-0">
+        E
+      </div>
+      <div class="leading-tight min-w-0">
+        <p class="font-semibold tracking-tight truncate">Estoque SMT</p>
+        <p class="text-xs text-slate-400 -mt-0.5">CADSERVICE</p>
+      </div>
+    </a>
+
+    <!-- Links no PC -->
+    <div class="hidden md:flex items-center gap-1 text-sm text-slate-300">
+      <a data-nav th:href="@{/buscar}" sec:authorize="isAuthenticated()"
+         class="px-2.5 py-2 rounded-md hover:text-white whitespace-nowrap aria-[current=page]:text-white aria-[current=page]:bg-slate-700">Buscar</a>
+      <a data-nav th:href="@{/devolucoes}" sec:authorize="isAuthenticated()"
+         class="px-2.5 py-2 rounded-md hover:text-white whitespace-nowrap aria-[current=page]:text-white aria-[current=page]:bg-slate-700">Devolução</a>
+      <a data-nav th:href="@{/historico}" sec:authorize="isAuthenticated()"
+         class="px-2.5 py-2 rounded-md hover:text-white whitespace-nowrap aria-[current=page]:text-white aria-[current=page]:bg-slate-700">Histórico</a>
+      <span sec:authorize="hasRole('ADMIN')" class="flex items-center gap-1">
+        <a data-nav th:href="@{/usuarios}" class="px-2.5 py-2 rounded-md hover:text-white whitespace-nowrap aria-[current=page]:text-white aria-[current=page]:bg-slate-700">Usuários</a>
+        <a data-nav th:href="@{/pecas}" class="px-2.5 py-2 rounded-md hover:text-white whitespace-nowrap aria-[current=page]:text-white aria-[current=page]:bg-slate-700">Peças</a>
+        <a data-nav th:href="@{/fabricantes}" class="px-2.5 py-2 rounded-md hover:text-white whitespace-nowrap aria-[current=page]:text-white aria-[current=page]:bg-slate-700">Fabricantes</a>
+        <a data-nav th:href="@{/fornecedores}" class="px-2.5 py-2 rounded-md hover:text-white whitespace-nowrap aria-[current=page]:text-white aria-[current=page]:bg-slate-700">Fornecedores</a>
+        <a data-nav th:href="@{/maquinas}" class="px-2.5 py-2 rounded-md hover:text-white whitespace-nowrap aria-[current=page]:text-white aria-[current=page]:bg-slate-700">Máquinas</a>
+        <a data-nav th:href="@{/posicoes}" class="px-2.5 py-2 rounded-md hover:text-white whitespace-nowrap aria-[current=page]:text-white aria-[current=page]:bg-slate-700">Posições</a>
+      </span>
     </div>
-    <div class="leading-tight">
-      <p class="font-semibold tracking-tight">Estoque SMT</p>
-      <p class="text-xs text-slate-400 -mt-0.5">CADSERVICE</p>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Contador de alertas (reposicao + validade). "totalAlertas" e colocado
+           em toda pagina pelo AlertaControllerAdvice. Vermelho se houver algum. -->
+      <a th:if="${totalAlertas != null}" th:href="@{/#alertas}"
+         th:title="${totalAlertas} + ' alerta(s): reposição e validade'"
+         th:aria-label="${totalAlertas} + ' alertas de reposição e validade'"
+         class="relative flex items-center justify-center w-11 h-11 rounded-lg hover:bg-slate-800 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             class="w-6 h-6" th:classappend="${totalAlertas > 0} ? 'text-white' : 'text-slate-500'">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0" />
+        </svg>
+        <span th:if="${totalAlertas > 0}"
+              class="absolute top-0 right-0 min-w-[1.25rem] h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center"
+              th:text="${totalAlertas > 99} ? '99+' : ${totalAlertas}">3</span>
+      </a>
+
+      <!-- Retirar / Dar entrada na barra: so no PC (no celular ficam grandes na linha 2) -->
+      <a th:href="@{/retiradas}" sec:authorize="isAuthenticated()"
+         class="hidden md:inline-flex items-center text-sm bg-rose-500/20 text-rose-200 hover:bg-rose-500/30 transition-colors px-3 h-10 rounded-lg whitespace-nowrap">
+        Retirar
+      </a>
+      <a th:href="@{/entradas}" sec:authorize="isAuthenticated()"
+         class="hidden md:inline-flex items-center text-sm bg-indigo-500/20 text-indigo-200 hover:bg-indigo-500/30 transition-colors px-3 h-10 rounded-lg whitespace-nowrap">
+        Dar entrada
+      </a>
+      <span class="hidden lg:inline text-sm text-slate-300" sec:authentication="name">usuario</span>
+
+      <!-- Menu do celular: <details> abre e fecha sozinho, sem JavaScript -->
+      <details class="md:hidden group" sec:authorize="isAuthenticated()">
+        <summary class="list-none cursor-pointer select-none flex items-center gap-1.5 h-11 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-medium [&::-webkit-details-marker]:hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          Menu
+        </summary>
+        <div class="absolute left-0 right-0 top-full z-40 bg-slate-900 border-t border-slate-800 shadow-xl p-3 grid grid-cols-2 gap-2 text-base">
+          <a data-nav th:href="@{/buscar}" class="flex items-center justify-center text-center h-12 rounded-lg bg-slate-800 hover:bg-slate-700 aria-[current=page]:bg-indigo-600">Buscar</a>
+          <a data-nav th:href="@{/devolucoes}" class="flex items-center justify-center text-center h-12 rounded-lg bg-slate-800 hover:bg-slate-700 aria-[current=page]:bg-indigo-600">Devolução</a>
+          <a data-nav th:href="@{/historico}" class="flex items-center justify-center text-center h-12 rounded-lg bg-slate-800 hover:bg-slate-700 aria-[current=page]:bg-indigo-600">Histórico</a>
+          <a data-nav th:href="@{/#alertas}" class="flex items-center justify-center text-center h-12 rounded-lg bg-slate-800 hover:bg-slate-700">Alertas</a>
+          <th:block sec:authorize="hasRole('ADMIN')">
+            <a data-nav th:href="@{/pecas}" class="flex items-center justify-center text-center h-12 rounded-lg bg-slate-800 hover:bg-slate-700 aria-[current=page]:bg-indigo-600">Peças</a>
+            <a data-nav th:href="@{/usuarios}" class="flex items-center justify-center text-center h-12 rounded-lg bg-slate-800 hover:bg-slate-700 aria-[current=page]:bg-indigo-600">Usuários</a>
+            <a data-nav th:href="@{/fabricantes}" class="flex items-center justify-center text-center h-12 rounded-lg bg-slate-800 hover:bg-slate-700 aria-[current=page]:bg-indigo-600">Fabricantes</a>
+            <a data-nav th:href="@{/fornecedores}" class="flex items-center justify-center text-center h-12 rounded-lg bg-slate-800 hover:bg-slate-700 aria-[current=page]:bg-indigo-600">Fornecedores</a>
+            <a data-nav th:href="@{/maquinas}" class="flex items-center justify-center text-center h-12 rounded-lg bg-slate-800 hover:bg-slate-700 aria-[current=page]:bg-indigo-600">Máquinas</a>
+            <a data-nav th:href="@{/posicoes}" class="flex items-center justify-center text-center h-12 rounded-lg bg-slate-800 hover:bg-slate-700 aria-[current=page]:bg-indigo-600">Posições</a>
+          </th:block>
+          <p class="col-span-2 text-center text-xs text-slate-400 pt-1">
+            Usuário: <span sec:authentication="name">usuario</span>
+          </p>
+        </div>
+      </details>
+
+      <form th:action="@{/logout}" method="post">
+        <button type="submit"
+                class="h-11 md:h-10 px-3 text-sm bg-slate-800 hover:bg-slate-700 transition-colors rounded-lg">
+          Sair
+        </button>
+      </form>
     </div>
   </div>
 
-  <div class="hidden md:flex items-center gap-4 text-sm text-slate-300 overflow-x-auto">
-    <a th:href="@{/buscar}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Buscar</a>
-    <a th:href="@{/devolucoes}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Devolução</a>
-    <a th:href="@{/historico}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Histórico</a>
-    <span sec:authorize="hasRole('ADMIN')" class="flex items-center gap-4">
-      <a th:href="@{/usuarios}" class="hover:text-white whitespace-nowrap">Usuários</a>
-      <a th:href="@{/pecas}" class="hover:text-white whitespace-nowrap">Peças</a>
-      <a th:href="@{/fabricantes}" class="hover:text-white whitespace-nowrap">Fabricantes</a>
-      <a th:href="@{/fornecedores}" class="hover:text-white whitespace-nowrap">Fornecedores</a>
-      <a th:href="@{/maquinas}" class="hover:text-white whitespace-nowrap">Máquinas</a>
-      <a th:href="@{/posicoes}" class="hover:text-white whitespace-nowrap">Posições</a>
-    </span>
+  <!-- Celular: as duas acoes mais usadas, grandes, logo abaixo do topo -->
+  <div class="md:hidden grid grid-cols-2 gap-3 px-4 pb-3" sec:authorize="isAuthenticated()">
+    <a th:href="@{/retiradas}"
+       class="flex items-center justify-center gap-2 h-12 rounded-xl bg-rose-500/25 text-rose-100 font-semibold text-base active:bg-rose-500/40 aria-[current=page]:ring-2 aria-[current=page]:ring-rose-300"
+       data-nav>
+      <span aria-hidden="true">↓</span> Retirar
+    </a>
+    <a th:href="@{/entradas}"
+       class="flex items-center justify-center gap-2 h-12 rounded-xl bg-indigo-500/30 text-indigo-100 font-semibold text-base active:bg-indigo-500/45 aria-[current=page]:ring-2 aria-[current=page]:ring-indigo-300"
+       data-nav>
+      <span aria-hidden="true">↑</span> Dar entrada
+    </a>
   </div>
 
-  <div class="flex items-center gap-3">
-    <!-- Contador de alertas (reposicao + validade). "totalAlertas" e colocado
-         em toda pagina pelo AlertaControllerAdvice. Vermelho se houver algum. -->
-    <a th:if="${totalAlertas != null}" th:href="@{/#alertas}"
-       th:title="${totalAlertas} + ' alerta(s): reposição e validade'"
-       class="relative flex items-center justify-center w-9 h-9 rounded-md hover:bg-slate-800 transition-colors">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           class="w-5 h-5" th:classappend="${totalAlertas > 0} ? 'text-white' : 'text-slate-500'">
-        <path stroke-linecap="round" stroke-linejoin="round"
-              d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0" />
-      </svg>
-      <span th:if="${totalAlertas > 0}"
-            class="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center"
-            th:text="${totalAlertas > 99} ? '99+' : ${totalAlertas}">3</span>
-    </a>
-    <a th:href="@{/retiradas}" sec:authorize="isAuthenticated()"
-       class="text-sm bg-rose-500/20 text-rose-200 hover:bg-rose-500/30 transition-colors px-3 py-1.5 rounded-md whitespace-nowrap">
-      Retirar
-    </a>
-    <a th:href="@{/entradas}" sec:authorize="isAuthenticated()"
-       class="text-sm bg-indigo-500/20 text-indigo-200 hover:bg-indigo-500/30 transition-colors px-3 py-1.5 rounded-md whitespace-nowrap">
-      Dar entrada
-    </a>
-    <span class="hidden sm:inline text-sm text-slate-300" sec:authentication="name">usuario</span>
-    <form th:action="@{/logout}" method="post">
-      <button type="submit"
-              class="text-sm bg-slate-800 hover:bg-slate-700 transition-colors px-3 py-1.5 rounded-md">
-        Sair
-      </button>
-    </form>
-  </div>
-
-  <!-- So no celular: segunda linha com os links que acima ficam escondidos
-       (hidden md:flex). Rola para o lado se nao couber na tela. -->
-  <div class="md:hidden w-full flex items-center gap-5 text-sm text-slate-300 overflow-x-auto pt-3 mt-3 border-t border-slate-800 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-    <a th:href="@{/buscar}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Buscar</a>
-    <a th:href="@{/devolucoes}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Devolução</a>
-    <a th:href="@{/historico}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Histórico</a>
-    <span sec:authorize="hasRole('ADMIN')" class="flex items-center gap-5">
-      <a th:href="@{/usuarios}" class="hover:text-white whitespace-nowrap">Usuários</a>
-      <a th:href="@{/pecas}" class="hover:text-white whitespace-nowrap">Peças</a>
-      <a th:href="@{/fabricantes}" class="hover:text-white whitespace-nowrap">Fabricantes</a>
-      <a th:href="@{/fornecedores}" class="hover:text-white whitespace-nowrap">Fornecedores</a>
-      <a th:href="@{/maquinas}" class="hover:text-white whitespace-nowrap">Máquinas</a>
-      <a th:href="@{/posicoes}" class="hover:text-white whitespace-nowrap">Posições</a>
-    </span>
-  </div>
+  <!-- Marca a pagina atual (aria-current) comparando o endereco do link com o da tela -->
+  <script>
+    document.querySelectorAll('a[data-nav]').forEach(function (a) {
+      if (a.pathname === location.pathname && !a.hash) a.setAttribute('aria-current', 'page');
+    });
+  </script>
 </nav>

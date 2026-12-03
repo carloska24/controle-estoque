@@ -2,7 +2,7 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Início - Estoque SMT</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -13,7 +13,7 @@
   <main class="max-w-5xl mx-auto p-4 sm:p-6">
 
     <!-- Hero: quem esta logado e com que perfil -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 flex items-center gap-5">
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-8 flex items-center gap-4 sm:gap-5">
       <div class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-400
                   flex items-center justify-center text-white text-2xl font-bold shrink-0"
            th:text="${#strings.substring(nomeUsuario,0,1)}">
@@ -34,27 +34,32 @@
     </section>
 
     <!-- Acoes principais -->
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+    <!-- No celular, Retirar e Dar entrada ja sao os botoes grandes da barra de topo:
+         aqui ficam so no PC (hidden sm:block), para os alertas aparecerem mais cedo. -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-4 sm:mt-6">
 
       <a th:href="@{/retiradas}"
-         class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md hover:border-rose-200 transition">
+         class="hidden sm:block bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md hover:border-rose-200 transition">
         <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold">↓</div>
         <p class="font-semibold text-slate-700 mt-3">Retirar peça</p>
         <p class="text-xs text-slate-400 mt-1">Dar saída no estoque</p>
       </a>
 
       <a th:href="@{/entradas}"
-         class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md hover:border-emerald-200 transition">
+         class="hidden sm:block bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md hover:border-emerald-200 transition">
         <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">↑</div>
         <p class="font-semibold text-slate-700 mt-3">Dar entrada</p>
         <p class="text-xs text-slate-400 mt-1">Registrar chegada de material</p>
       </a>
 
       <a th:href="@{/buscar}"
-         class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md hover:border-indigo-200 transition">
-        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">🔍</div>
-        <p class="font-semibold text-slate-700 mt-3">Buscar peças</p>
-        <p class="text-xs text-slate-400 mt-1">Pesquisar por nome, código, fabricante...</p>
+         class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 hover:shadow-md hover:border-indigo-200 transition
+                flex sm:block items-center gap-4 min-h-[64px]">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold shrink-0">🔍</div>
+        <div>
+          <p class="font-semibold text-slate-700 sm:mt-3">Buscar peças</p>
+          <p class="text-xs text-slate-500 mt-0.5 sm:mt-1">Pesquisar por nome, código, fabricante...</p>
+        </div>
       </a>
 
     </section>
@@ -197,10 +202,6 @@
         </li>
       </ul>
     </section>
-
-    <p class="text-center text-slate-400 text-xs mt-8">
-      Etapa 2.2: alertas de reposição e validade no painel.
-    </p>
   </main>
 </body>
 </html>
