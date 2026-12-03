@@ -14,7 +14,7 @@ OS ARQUIVOS
   4_ENDERECO.bat          mostra o endereco e o QR code do celular
   5_REDE_E_AUTOSTART.bat  libera a rede, liga com o Windows, agenda o backup (1 vez)
   6_BACKUP.bat            faz o backup agora
-  7_ATUALIZAR.bat         instala uma versao nova (copie o estoque.jar para a pasta "atualizacao")
+  7_ATUALIZAR.bat         instala uma versao nova (copie o estoque.jar e/ou a pasta "instalador" para a pasta "atualizacao")
   8_RESTAURAR.bat         volta para um backup
 
 PROPRIETARIO: Wesley Pontes

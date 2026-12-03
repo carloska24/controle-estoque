@@ -1,1 +1,9 @@
-Coloque aqui o arquivo estoque.jar novo e rode o 7_ATUALIZAR.bat.
+Coloque aqui o que recebeu e rode o 7_ATUALIZAR.bat:
+
+  estoque.jar        a versao nova do sistema
+  pasta instalador   os scripts novos (copie a pasta inteira, com o nome "instalador")
+  arquivos .bat      atalhos novos (opcional)
+
+Pode ser so um deles ou todos juntos. O 7_ATUALIZAR.bat confere os arquivos, faz um
+backup antes e, se a versao nova nao ligar, volta sozinho para a anterior.
+Se vierem scripts de rede novos, rode o 5_REDE_E_AUTOSTART.bat de novo depois.

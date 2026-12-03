@@ -20,6 +20,7 @@ param(
 )
 
 . (Join-Path $PSScriptRoot 'comum.ps1')
+. (Join-Path $PSScriptRoot 'sistema.ps1')   # Sistema-Respondendo e Mostrar-Enderecos
 
 function Valor-Ou([string]$valor, [string]$padrao) { if ($valor) { $valor } else { $padrao } }
 
@@ -72,6 +73,10 @@ try {
     # ------------------------------------------------------------------
     Escrever-Titulo "1/6  Conferindo o pacote"
     if (-not (Test-Path -LiteralPath $ArquivoJar)) {
+        $montador = Join-Path (Split-Path -Parent $Pasta) 'ferramentas\montar_pacote.ps1'
+        if (Test-Path -LiteralPath $montador) {
+            Falhar "Esta é a pasta de desenvolvimento (pacote\), não a pasta de instalação." "Rode ferramentas\montar_pacote.bat para gerar o ZIP em pacote-pronto\ e instale a partir dele (extraia o ZIP em C:\EstoqueSMT)."
+        }
         Falhar "Não encontrei o programa (app\estoque.jar)." "O pacote está incompleto. Copie a pasta inteira de novo, sem tirar nenhum arquivo."
     }
     if (-not (Test-Path -LiteralPath $ArquivoSchema)) {
@@ -86,6 +91,11 @@ try {
         Falhar "O Java 21 não está instalado neste PC." "Instale o Java 21 (JDK ou JRE) - por exemplo o 'Eclipse Temurin 21' em https://adoptium.net - e rode este instalador de novo."
     }
     Escrever-Ok "Java $($java.Versao) encontrado: $($java.Caminho)"
+    if ($java.DentroDoPerfil) {
+        Escrever-Aviso "Este Java está dentro da pasta de um usuário (C:\Users\...). O início automático do Windows pode não achá-lo."
+        Escrever-Info "O ideal é instalar o Java 21 em 'Arquivos de Programas' (veja a seção 3.1 do guia) e rodar este instalador de novo."
+        Escrever-Info "Pode continuar a instalação agora; só repita o 1_INSTALAR.bat depois de instalar o Java 21."
+    }
 
     # ------------------------------------------------------------------
     Escrever-Titulo "3/6  Conferindo o PostgreSQL"
@@ -275,10 +285,7 @@ try {
     $subiu = $false
     for ($i = 0; $i -lt 120; $i++) {
         if ($processoApp.HasExited) { break }
-        try {
-            $resposta = Invoke-WebRequest -Uri "http://localhost:$PortaApp/login" -UseBasicParsing -TimeoutSec 3
-            if ($resposta.StatusCode -eq 200) { $subiu = $true; break }
-        } catch { }
+        if (Sistema-Respondendo $PortaApp) { $subiu = $true; break }
         Start-Sleep -Seconds 1
     }
     if (-not $subiu) {
@@ -304,14 +311,13 @@ try {
     Write-Host "   INSTALAÇÃO CONCLUÍDA COM SUCESSO" -ForegroundColor Green
     Write-Host "  ==========================================" -ForegroundColor Green
     Write-Host ""
-    Escrever-Info "Neste PC, o endereço do sistema é:  http://localhost:$PortaApp"
-    $enderecos = @(Obter-EnderecosRede)
-    if ($enderecos.Count -gt 0) {
-        Escrever-Info "Para outros PCs e celulares na mesma rede:"
-        foreach ($e in $enderecos) { Escrever-Info "     http://$($e.IP):$PortaApp    ($($e.Adaptador))" }
-    }
+    Mostrar-Enderecos $PortaApp
     Write-Host ""
-    Escrever-Info "Para ligar o sistema, use o 2_INICIAR.bat."
+    Escrever-Info "O sistema foi desligado ao fim do teste. PRÓXIMOS PASSOS:"
+    Escrever-Info "  1) Dê dois cliques em  2_INICIAR.bat  para ligar o sistema."
+    Escrever-Info "  2) Dê dois cliques em  5_REDE_E_AUTOSTART.bat  (libera o acesso pelo celular e por outros PCs,"
+    Escrever-Info "     liga o sistema sozinho com o Windows e agenda o backup diário)."
+    Escrever-Info "  3) Use  4_ENDERECO.bat  para ver o endereço e o QR code do celular."
 }
 catch {
     Write-Host ""

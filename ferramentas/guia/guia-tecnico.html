@@ -135,7 +135,7 @@ Para conferir depois: <code>java -version</code> (deve mostrar 21) e <code>Get-S
 <tr><td>Desligar o sistema</td><td><span class="arq">3_PARAR.bat</span> (os dados continuam guardados)</td></tr>
 <tr><td>Saber o endereço</td><td><span class="arq">4_ENDERECO.bat</span></td></tr>
 <tr><td>Fazer um backup agora</td><td><span class="arq">6_BACKUP.bat</span>. Os arquivos ficam em <code>dados\backup</code></td></tr>
-<tr><td>Instalar versão nova</td><td>Copie o arquivo <code>estoque.jar</code> recebido para a pasta <code>atualizacao</code> e rode o <span class="arq">7_ATUALIZAR.bat</span>. Ele faz backup antes e <b>volta sozinho</b> para a versão anterior se a nova não ligar</td></tr>
+<tr><td>Instalar versão nova</td><td>Copie para a pasta <code>atualizacao</code> o que recebeu: o arquivo <code>estoque.jar</code> (sistema novo) e/ou a pasta <code>instalador</code> (scripts novos). Rode o <span class="arq">7_ATUALIZAR.bat</span>. Ele confere os arquivos, faz backup antes e <b>volta sozinho</b> para a versão anterior se a nova não ligar. Se vierem scripts de rede novos, rode o <span class="arq">5_REDE_E_AUTOSTART.bat</span> de novo depois</td></tr>
 <tr><td>Voltar para um backup</td><td><span class="arq">8_RESTAURAR.bat</span>: escolha o backup e digite SIM. Os dados registrados depois dele são perdidos (um backup de segurança do estado atual é feito antes)</td></tr>
 </table>
 
@@ -150,6 +150,7 @@ Para conferir depois: <code>java -version</code> (deve mostrar 21) e <code>Get-S
 <table>
 <tr><th style="width:30%">Problema</th><th>O que fazer</th></tr>
 <tr><td>O celular ou outro PC não abre o endereço</td><td>1) Confira se o sistema está ligado (<span class="arq">4_ENDERECO.bat</span> mostra). 2) Confira se o aparelho está no <b>mesmo Wi-Fi</b>. 3) Rode o <span class="arq">5_REDE_E_AUTOSTART.bat</span> e veja se o aviso de "rede pública" aparece. 4) O IP pode ter mudado: veja o endereço atual no <span class="arq">4_ENDERECO.bat</span> e peça à TI um IP fixo.</td></tr>
+<tr><td>Aparece <b>"Classe inválida"</b> (ou o código 0x80041010) no <span class="arq">5_REDE_E_AUTOSTART.bat</span> ou no <span class="arq">4_ENDERECO.bat</span></td><td>É um defeito no recurso de rede (WMI) do Windows deste PC, e não do sistema. Os scripts já tratam isso sozinhos: usam os programas <code>netsh</code> e <code>schtasks</code> no lugar, e o firewall e o início automático são configurados do mesmo jeito. Se o script avisar que <b>não conseguiu conferir o perfil da rede</b>, confira à mão: <i>Configurações &gt; Rede e Internet &gt; Wi-Fi (ou Ethernet) &gt; clique na sua rede &gt; Perfil de rede</i> e deixe como <b>Privada</b>. Não precisa reparar o Windows.</td></tr>
 <tr><td>As telas aparecem "sem cor", feias</td><td>O aparelho está sem internet. Conecte-o a uma rede com acesso à internet.</td></tr>
 <tr><td>O sistema não liga</td><td>Abra a pasta <code>dados\logs</code>, e envie os arquivos <code>sistema.log</code> e <code>sistema-erro.log</code> para o contato do final deste guia. Confira se o serviço <b>postgresql-x64-18</b> está iniciado (Serviços do Windows).</td></tr>
 <tr><td>"A porta está ocupada"</td><td>Outro programa usa a porta do sistema. Rode o <span class="arq">3_PARAR.bat</span> e tente de novo. Se continuar, avise o contato.</td></tr>

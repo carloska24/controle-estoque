@@ -19,6 +19,7 @@ try {
         if (@(Obter-ProcessoSistema $Pasta).Count -gt 0) {
             Falhar "Não consegui desligar o sistema." "Feche esta janela, clique com o botão direito no 3_PARAR.bat e escolha 'Executar como administrador'."
         }
+        Remove-Item -LiteralPath (Caminho-PidSistema $Pasta) -Force -ErrorAction SilentlyContinue
         Escrever-Ok "Sistema desligado."
     }
     Write-Host ""

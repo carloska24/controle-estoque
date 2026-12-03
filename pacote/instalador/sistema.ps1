@@ -17,11 +17,42 @@ function Carregar-ConfigSistema([string]$pasta) {
     return $cfg
 }
 
+# Arquivo onde o iniciar.ps1 anota o número (PID) e a hora de início do Java do sistema.
+function Caminho-PidSistema([string]$pasta) { Join-Path $pasta 'dados\sistema.pid' }
+
+function Gravar-PidSistema([string]$pasta, $processo) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $pasta 'dados') | Out-Null
+    $inicio = $processo.StartTime.ToUniversalTime().Ticks
+    [IO.File]::WriteAllText((Caminho-PidSistema $pasta), "$($processo.Id)|$inicio")
+}
+
+# Plano B para achar o sistema sem WMI: confere o PID anotado. Só vale se ainda for um "java"
+# que começou na hora anotada (evita parar outro programa que tenha reaproveitado o número).
+function Obter-ProcessoPeloPid([string]$pasta) {
+    $arquivo = Caminho-PidSistema $pasta
+    if (-not (Test-Path -LiteralPath $arquivo)) { return @() }
+    try {
+        $partes = ([IO.File]::ReadAllText($arquivo)).Trim().Split('|')
+        $p = Get-Process -Id ([int]$partes[0]) -ErrorAction Stop
+        $diferenca = [math]::Abs($p.StartTime.ToUniversalTime().Ticks - [long]$partes[1])
+        if ($p.ProcessName -eq 'java' -and $diferenca -lt 50000000) {   # 5 segundos (em "ticks")
+            return @([pscustomobject]@{ ProcessId = $p.Id })
+        }
+    } catch { }
+    return @()
+}
+
 # Acha o processo Java que está rodando o estoque.jar DESTA pasta (e só ele).
+# Primeiro pela linha de comando (WMI); se o WMI estiver com defeito ou não enxergar, pelo PID anotado.
 function Obter-ProcessoSistema([string]$pasta) {
     $jar = Join-Path $pasta 'app\estoque.jar'
-    @(Get-CimInstance Win32_Process -Filter "Name='java.exe'" -ErrorAction SilentlyContinue |
-        Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($jar, [StringComparison]::OrdinalIgnoreCase) -ge 0 })
+    $achados = @()
+    try {
+        $achados = @(Get-CimInstance Win32_Process -Filter "Name='java.exe'" -ErrorAction Stop |
+            Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($jar, [StringComparison]::OrdinalIgnoreCase) -ge 0 })
+    } catch { }
+    if ($achados.Count -gt 0) { return $achados }
+    return @(Obter-ProcessoPeloPid $pasta)
 }
 
 # Roda outro script .ps1 deste pacote e espera terminar, devolvendo o código de saída.
@@ -35,9 +66,16 @@ function Rodar-Script([string]$nome, [string[]]$parametros) {
 }
 
 # Qualquer resposta HTTP (200, 302...) significa que o sistema está de pé.
+# Usa HttpWebRequest (.NET) em vez de Invoke-WebRequest: no instalador, que grava um log da tela,
+# uma tentativa que dá "tempo esgotado" enquanto o sistema sobe não aparece no log como se fosse erro.
 function Sistema-Respondendo([int]$porta) {
+    if (-not (Testar-Porta $porta 500)) { return $false }   # porta fechada: responde na hora
     try {
-        Invoke-WebRequest -Uri "http://localhost:$porta/login" -UseBasicParsing -TimeoutSec 3 | Out-Null
+        $pedido = [System.Net.HttpWebRequest]::Create("http://localhost:$porta/login")
+        $pedido.Timeout = 3000
+        $pedido.AllowAutoRedirect = $false
+        $resposta = $pedido.GetResponse()
+        $resposta.Close()
         return $true
     } catch [System.Net.WebException] {
         return ($null -ne $_.Exception.Response)
@@ -75,8 +113,7 @@ function Obter-EnderecosUteis {
     $reais = @($todos | Where-Object { $_.Adaptador -notmatch 'WSL|Virtual|VMware|Hyper-V|Bluetooth|Loopback|vEthernet' -and $_.IP -notlike '192.168.56.*' })
     if ($reais.Count -eq 0) { $reais = $todos }
     # O adaptador que tem "gateway padrão" é o que sai para a rede/Internet: vai primeiro (é o do QR code).
-    $comGateway = @(Get-NetIPConfiguration -ErrorAction SilentlyContinue |
-        Where-Object { $_.IPv4DefaultGateway -and $_.IPv4Address } | ForEach-Object { $_.IPv4Address.IPAddress })
+    $comGateway = @(Obter-IPsComGateway)
     return @($reais | Sort-Object { if ($comGateway -contains $_.IP) { 0 } else { 1 } })
 }
 

@@ -63,13 +63,21 @@ function Achar-Java {
         Get-ChildItem -Path $p -ErrorAction SilentlyContinue | ForEach-Object { $candidatos.Add($_.FullName) }
     }
 
-    $melhor = $null; $melhorVersao = 0
-    foreach ($exe in ($candidatos | Select-Object -Unique)) {
+    # Quem ganha: 1) Java fora da pasta de usuário (Arquivos de Programas), porque o início automático
+    # roda como SYSTEM e não é garantido que ache um Java dentro de C:\Users; 2) a versão 21 (a que o
+    # sistema foi feito para usar) antes das mais novas; 3) a versão mais nova entre as restantes.
+    $validos = foreach ($exe in ($candidatos | Select-Object -Unique)) {
         $versao = Obter-VersaoJava $exe
-        if ($versao -ge 21 -and $versao -gt $melhorVersao) { $melhor = $exe; $melhorVersao = $versao }
+        if ($versao -ge 21) {
+            [pscustomobject]@{
+                Caminho = $exe; Versao = $versao
+                DentroDoPerfil = ($exe -like '*\Users\*')
+            }
+        }
     }
-    if ($melhor) { return [pscustomobject]@{ Caminho = $melhor; Versao = $melhorVersao } }
-    return $null
+    $melhor = @($validos | Sort-Object @{ Expression = { $_.DentroDoPerfil } },
+        @{ Expression = { $_.Versao -ne 21 } }, @{ Expression = { $_.Versao }; Descending = $true }) | Select-Object -First 1
+    return $melhor   # $null se não houver Java 21 ou mais novo
 }
 
 # ----------------------------------------------------------------------
@@ -167,8 +175,30 @@ function Carregar-EnvNoProcesso($valores) {
 # Rede
 # ----------------------------------------------------------------------
 # Endereços IPv4 deste PC na rede (ignora o 127.0.0.1 e os 169.254.x.x sem rede).
+# Usa a biblioteca do .NET (NetworkInterface) em vez de Get-NetIPAddress: ela não depende do
+# provedor WMI de rede do Windows, que em alguns PCs está com defeito ("Classe inválida"),
+# e também não muda com o idioma do Windows (como mudaria o texto do ipconfig).
 function Obter-EnderecosRede {
-    Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
-        Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } |
-        ForEach-Object { [pscustomobject]@{ IP = $_.IPAddress; Adaptador = $_.InterfaceAlias } }
+    foreach ($placa in [System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {
+        if ($placa.OperationalStatus -ne 'Up' -or $placa.NetworkInterfaceType -eq 'Loopback') { continue }
+        foreach ($end in $placa.GetIPProperties().UnicastAddresses) {
+            if ($end.Address.AddressFamily -ne 'InterNetwork') { continue }
+            $ip = $end.Address.ToString()
+            if ($ip -like '127.*' -or $ip -like '169.254.*') { continue }
+            [pscustomobject]@{ IP = $ip; Adaptador = $placa.Name }
+        }
+    }
+}
+
+# IPs dos adaptadores que têm "gateway padrão" (os que saem para a rede/Internet).
+function Obter-IPsComGateway {
+    foreach ($placa in [System.Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()) {
+        if ($placa.OperationalStatus -ne 'Up') { continue }
+        $props = $placa.GetIPProperties()
+        $temGateway = @($props.GatewayAddresses | Where-Object { $_.Address.AddressFamily -eq 'InterNetwork' -and $_.Address.ToString() -ne '0.0.0.0' }).Count -gt 0
+        if (-not $temGateway) { continue }
+        foreach ($end in $props.UnicastAddresses) {
+            if ($end.Address.AddressFamily -eq 'InterNetwork') { $end.Address.ToString() }
+        }
+    }
 }

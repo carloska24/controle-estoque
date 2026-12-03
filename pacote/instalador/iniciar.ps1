@@ -34,6 +34,7 @@ try {
         $processo = Start-Process -FilePath $cfg['ESTOQUE_JAVA'] -ArgumentList @('-jar', "`"$jar`"") `
             -WorkingDirectory $Pasta -WindowStyle Hidden -PassThru `
             -RedirectStandardOutput $logApp -RedirectStandardError $logErro
+        Gravar-PidSistema $Pasta $processo   # usado pelo 3_PARAR e pelo 7_ATUALIZAR se o WMI do Windows estiver com defeito
 
         Escrever-Info "Aguardando o sistema ligar (até 2 minutos)..."
         if (-not (Esperar-Sistema $porta 120 $processo)) {
