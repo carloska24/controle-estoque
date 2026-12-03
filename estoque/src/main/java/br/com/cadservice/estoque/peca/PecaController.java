@@ -41,13 +41,35 @@ public class PecaController {
         this.maquinaRepository = maquinaRepository;
     }
 
+    /** Quantas pecas aparecem por pagina (a lista pode ter milhares). */
+    static final int TAMANHO_PAGINA = 25;
+
     @GetMapping("/pecas")
-    public String listar(Model model) {
-        model.addAttribute("pecas", pecaRepository.findAll());
-        model.addAttribute("fabricantesPorId", fabricanteRepository.findAll().stream()
-                .collect(Collectors.toMap(f -> f.getId(), Function.identity())));
+    public String listar(@RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "1") int pagina, Model model) {
+        carregarLista(model, q, pagina);
         adicionarListasDoFormulario(model);
         return "pecas";
+    }
+
+    /**
+     * Poe no modelo so a pagina pedida da lista. Busca TAMANHO_PAGINA + 1 linhas:
+     * se vier uma a mais, sabemos que existe "proxima pagina" sem precisar contar tudo.
+     */
+    private void carregarLista(Model model, String q, int pagina) {
+        String texto = q == null ? "" : q.trim();
+        int paginaSegura = Math.min(Math.max(pagina, 1), 100_000);
+        // Escapa \ % _ para o texto digitado ser procurado "ao pe da letra".
+        String padrao = "%" + texto.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+        List<Peca> encontradas = pecaRepository.buscarPagina(padrao, TAMANHO_PAGINA + 1,
+                (paginaSegura - 1) * TAMANHO_PAGINA);
+        boolean temProxima = encontradas.size() > TAMANHO_PAGINA;
+        model.addAttribute("pecas", temProxima ? encontradas.subList(0, TAMANHO_PAGINA) : encontradas);
+        model.addAttribute("q", texto);
+        model.addAttribute("pagina", paginaSegura);
+        model.addAttribute("temProxima", temProxima);
+        model.addAttribute("fabricantesPorId", fabricanteRepository.findAll().stream()
+                .collect(Collectors.toMap(f -> f.getId(), Function.identity())));
     }
 
     @PostMapping("/pecas")
@@ -83,9 +105,7 @@ public class PecaController {
             return "redirect:/pecas?criada=" + criada.getCodigoInterno();
         } catch (DataIntegrityViolationException e) {
             model.addAttribute("erro", "Não foi possível cadastrar: confira o código de barras (já pode estar em uso).");
-            model.addAttribute("pecas", pecaRepository.findAll());
-            model.addAttribute("fabricantesPorId", fabricanteRepository.findAll().stream()
-                    .collect(Collectors.toMap(f -> f.getId(), Function.identity())));
+            carregarLista(model, null, 1);
             adicionarListasDoFormulario(model);
             return "pecas";
         }

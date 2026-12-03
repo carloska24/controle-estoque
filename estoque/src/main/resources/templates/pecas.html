@@ -2,7 +2,7 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Peças - Estoque SMT</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
@@ -124,7 +124,7 @@
 
         <div class="sm:col-span-2">
           <button type="submit"
-                  class="w-full sm:w-auto bg-gradient-to-r from-indigo-500 to-cyan-400 text-slate-900 font-semibold px-6 py-2.5 rounded-lg hover:brightness-110">
+                  class="w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold px-6 py-3 rounded-lg hover:brightness-110">
             Cadastrar peça
           </button>
         </div>
@@ -134,18 +134,30 @@
     <!-- Imprimir etiquetas das pecas marcadas. Os checkboxes ficam nas linhas
          e apontam para este formulario pelo atributo form="form-etiquetas"
          (nao da para aninhar um <form> dentro de outro). -->
+    <!-- Busca: a lista e paginada (25 por vez), entao achar a peca pelo nome/codigo e o caminho principal -->
+    <form th:action="@{/pecas}" method="get" class="mb-3 flex gap-2" role="search">
+      <input type="search" name="q" th:value="${q}" placeholder="Buscar por nome, código ou part number"
+             aria-label="Buscar peça por nome, código ou part number"
+             class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+      <button type="submit"
+              class="shrink-0 px-5 rounded-lg bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold">
+        Buscar
+      </button>
+    </form>
+
     <form id="form-etiquetas" th:action="@{/pecas/etiquetas}" method="get" class="mb-3 flex justify-end">
       <button type="submit"
-              class="text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg px-4 py-2">
+              class="w-full sm:w-auto h-12 text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg px-4">
         Imprimir etiquetas das peças marcadas
       </button>
     </form>
 
     <!-- Lista -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 divide-y divide-slate-100">
-      <div th:each="p : ${pecas}" class="flex flex-wrap items-center gap-3 px-5 py-3">
+      <div th:each="p : ${pecas}" class="flex flex-wrap items-center gap-3 px-4 sm:px-5 py-3">
         <input type="checkbox" name="ids" th:value="${p.id}" form="form-etiquetas"
-               class="w-4 h-4 shrink-0" th:title="'Marcar ' + ${p.codigoInterno} + ' para etiqueta'" />
+               class="w-6 h-6 shrink-0" th:title="'Marcar ' + ${p.codigoInterno} + ' para etiqueta'"
+               th:aria-label="'Marcar ' + ${p.codigoInterno} + ' para etiqueta'" />
 
         <!-- Foto e opcional: sem foto, mostra a inicial da peca -->
         <img th:if="${p.fotoCaminho != null}" th:src="@{/fotos/{id}(id=${p.id},v=${p.fotoCaminho})}"
@@ -164,28 +176,44 @@
           </p>
         </div>
 
-        <div class="flex items-center gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2 text-sm w-full sm:w-auto">
           <a th:href="@{/pecas/etiquetas(ids=${p.id})}"
-             class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Etiqueta</a>
+             class="inline-flex items-center h-11 px-3 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Etiqueta</a>
 
           <!-- Escolher o arquivo ja envia: o onchange submete o formulario -->
           <form th:action="@{/pecas/{id}/foto(id=${p.id})}" method="post" enctype="multipart/form-data">
-            <label class="cursor-pointer px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 inline-block"
+            <label class="cursor-pointer inline-flex items-center h-11 px-3 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50"
                    th:text="${p.fotoCaminho == null} ? 'Adicionar foto' : 'Trocar foto'">Adicionar foto</label>
             <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" class="hidden"
                    onchange="this.form.submit()" />
           </form>
           <form th:if="${p.fotoCaminho != null}" th:action="@{/pecas/{id}/foto/remover(id=${p.id})}" method="post">
-            <button type="submit" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50">
+            <button type="submit" class="inline-flex items-center h-11 px-3 rounded-lg border border-red-200 text-red-600 hover:bg-red-50">
               Remover foto
             </button>
           </form>
         </div>
       </div>
-      <p th:if="${#lists.isEmpty(pecas)}" class="px-5 py-6 text-center text-slate-400 text-sm">
+      <p th:if="${#lists.isEmpty(pecas)}" class="px-5 py-6 text-center text-slate-500 text-sm"
+         th:text="${#strings.isEmpty(q)} ? 'Nenhuma peça cadastrada ainda.' : 'Nenhuma peça encontrada para esta busca.'">
         Nenhuma peça cadastrada ainda.
       </p>
     </section>
+
+    <!-- Paginacao: Anterior / Proxima (so aparecem quando existem) -->
+    <nav th:if="${pagina > 1 or temProxima}" class="mt-4 flex items-center justify-between gap-3" aria-label="Paginação">
+      <a th:if="${pagina > 1}" th:href="@{/pecas(q=${q},pagina=${pagina - 1})}"
+         class="inline-flex items-center justify-center h-12 px-5 rounded-lg bg-white border border-slate-300 text-slate-700 font-medium">
+        ← Anterior
+      </a>
+      <span th:unless="${pagina > 1}"></span>
+      <span class="text-sm text-slate-500">Página <span th:text="${pagina}">1</span></span>
+      <a th:if="${temProxima}" th:href="@{/pecas(q=${q},pagina=${pagina + 1})}"
+         class="inline-flex items-center justify-center h-12 px-5 rounded-lg bg-white border border-slate-300 text-slate-700 font-medium">
+        Próxima →
+      </a>
+      <span th:unless="${temProxima}"></span>
+    </nav>
   </main>
 </body>
 </html>
