@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Início - Estoque SMT</title>
+  <title>Início - Controle de estoque de peças - Manutenção SMT</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="min-h-screen bg-slate-100">
@@ -12,31 +12,12 @@
 
   <main class="max-w-5xl mx-auto p-4 sm:p-6">
 
-    <!-- Hero: quem esta logado e com que perfil -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-8 flex items-center gap-4 sm:gap-5">
-      <div class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-400
-                  flex items-center justify-center text-white text-2xl font-bold shrink-0"
-           th:text="${#strings.substring(nomeUsuario,0,1)}">
-        A
-      </div>
-      <div>
-        <h1 class="text-xl sm:text-2xl font-semibold text-slate-800">
-          Olá, <span th:text="${nomeUsuario}">Nome</span>
-        </h1>
-        <span class="inline-block mt-1 text-xs font-semibold px-2.5 py-1 rounded-full"
-              th:classappend="${perfilUsuario.name() == 'ADMIN'}
-                              ? 'bg-indigo-100 text-indigo-700'
-                              : 'bg-emerald-100 text-emerald-700'"
-              th:text="${perfilUsuario}">
-          PERFIL
-        </span>
-      </div>
-    </section>
+    <h1 class="sr-only">Início</h1>
 
     <!-- Acoes principais -->
-    <!-- No celular, Retirar e Dar entrada ja sao os botoes grandes da barra de topo:
-         aqui ficam so no PC (hidden sm:block), para os alertas aparecerem mais cedo. -->
-    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-4 sm:mt-6">
+    <!-- No celular essas tres acoes ja estao na barra inferior: aqui aparecem so a
+         partir de 640 px (hidden sm:grid), para os alertas ficarem no topo da tela. -->
+    <section class="hidden sm:grid grid-cols-3 gap-4">
 
       <a th:href="@{/retiradas}"
          class="hidden sm:block bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md hover:border-rose-200 transition">
@@ -65,7 +46,7 @@
     </section>
 
     <!-- Alertas: o selo da barra de topo leva para ca (#alertas) -->
-    <section id="alertas" class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6 scroll-mt-4">
+    <section id="alertas" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:mt-6 scroll-mt-20">
 
       <!-- Reposicao necessaria: saldo disponivel (NOVA + USADA) <= ponto de pedido -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">

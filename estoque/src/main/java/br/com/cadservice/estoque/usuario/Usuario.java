@@ -61,6 +61,14 @@ public class Usuario {
         this.ativo = ativo;
     }
 
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    public void setLogin(String login) {
+        this.login = login;
+    }
+
     public void setSenhaHash(String senhaHash) {
         this.senhaHash = senhaHash;
     }

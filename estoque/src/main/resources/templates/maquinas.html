@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Máquinas - Estoque SMT</title>
+  <title>Máquinas - Controle de estoque de peças - Manutenção SMT</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="min-h-screen bg-slate-100">
@@ -15,7 +15,7 @@
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-6">
       <p th:if="${erro}" class="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
          th:text="${erro}">Erro</p>
-      <form th:action="@{/maquinas}" method="post" class="flex flex-col sm:flex-row gap-3">
+      <form th:action="@{/maquinas}" method="post" class="flex flex-col lg:flex-row gap-3">
         <input type="text" name="nome" placeholder="Nome da máquina" required
                class="flex-1 rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
         <input type="text" name="modelo" placeholder="Modelo (opcional)"

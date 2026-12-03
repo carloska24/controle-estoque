@@ -1,13 +1,11 @@
 package br.com.cadservice.estoque.web;
 
 import br.com.cadservice.estoque.alerta.AlertaService;
-import br.com.cadservice.estoque.seguranca.UsuarioDetails;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/** Painel inicial: botoes grandes + alertas de reposicao e validade + ultimas movimentacoes. */
+/** Painel inicial: acoes principais (no PC) + alertas de reposicao e validade + ultimas movimentacoes. */
 @Controller
 public class HomeController {
 
@@ -20,9 +18,8 @@ public class HomeController {
     }
 
     @GetMapping("/")
-    public String home(@AuthenticationPrincipal UsuarioDetails principal, Model model) {
-        model.addAttribute("nomeUsuario", principal.getUsuario().getNome());
-        model.addAttribute("perfilUsuario", principal.getUsuario().getPerfil());
+    public String home(Model model) {
+        // Nome e perfil de quem esta logado vem do UsuarioLogadoAdvice (aparecem no avatar).
         model.addAttribute("reposicao", alertaService.reposicao());
         model.addAttribute("vencimentos", alertaService.vencimentos());
         model.addAttribute("ultimasMovimentacoes", alertaService.ultimasMovimentacoes(QTD_ULTIMAS_MOVIMENTACOES));
