@@ -24,7 +24,7 @@ param(
 function Valor-Ou([string]$valor, [string]$padrao) { if ($valor) { $valor } else { $padrao } }
 
 $PortaPg      = [int](Valor-Ou $env:ESTOQUE_PG_PORTA '5432')
-$PortaApp     = [int](Valor-Ou $env:ESTOQUE_PORTA '8080')
+$PortaApp     = [int](Valor-Ou $env:ESTOQUE_PORTA '0')   # 0 = escolher abaixo
 $NomeBanco    = Valor-Ou $env:ESTOQUE_DB_NOME 'estoque'
 $UsuarioBanco = Valor-Ou $env:ESTOQUE_DB_USUARIO 'estoque_app'
 $AdminPg      = Valor-Ou $env:ESTOQUE_PG_ADMIN_USUARIO 'postgres'
@@ -35,6 +35,19 @@ $PastaConfig   = Join-Path $Pasta 'config'
 $ArquivoEnv    = Join-Path $PastaConfig 'estoque.env'
 $PastaDados    = Join-Path $Pasta 'dados'
 $PastaFotos    = Join-Path $PastaDados 'fotos'
+
+# Porta do sistema: uma porta "rara" (38080), que dificilmente outro programa usa.
+# Na reinstalação, mantém a porta já gravada (o celular e os favoritos continuam valendo).
+if ($PortaApp -eq 0) {
+    $antiga = Ler-ArquivoEnv $ArquivoEnv
+    if ($antiga['SERVER_PORT'] -match '^\d+$') {
+        $PortaApp = [int]$antiga['SERVER_PORT']
+    } else {
+        $PortaApp = 38080
+        # Se alguma coisa já usa essa porta, procura a próxima livre.
+        while ((Testar-Porta $PortaApp 300) -and $PortaApp -lt 38180) { $PortaApp++ }
+    }
+}
 $PastaBackup   = Join-Path $PastaDados 'backup'
 $PastaLogs     = Join-Path $PastaDados 'logs'
 
