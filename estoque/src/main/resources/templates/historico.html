@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Histórico - Estoque SMT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100">
+  <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+  <main class="max-w-5xl mx-auto p-4 sm:p-6 space-y-4">
+    <h1 class="text-xl font-semibold text-slate-800">Histórico de movimentações</h1>
+
+    <!-- Filtros: GET, assim o link da pagina guarda a busca (e a paginacao mantem os filtros) -->
+    <form th:action="@{/historico}" method="get"
+          class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-1">De</label>
+        <input type="date" name="de" th:value="${de}"
+               class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-1">Até</label>
+        <input type="date" name="ate" th:value="${ate}"
+               class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+      </div>
+      <div class="col-span-2">
+        <label class="block text-xs font-medium text-slate-500 mb-1">Peça (nome, código ou part number)</label>
+        <input type="text" name="peca" th:value="${peca}" autocomplete="off"
+               class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-1">Tipo</label>
+        <select name="tipo"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          <option value="">Todos</option>
+          <option value="ENTRADA" th:selected="${tipo == 'ENTRADA'}">Entrada</option>
+          <option value="SAIDA" th:selected="${tipo == 'SAIDA'}">Retirada</option>
+          <option value="DEVOLUCAO" th:selected="${tipo == 'DEVOLUCAO'}">Devolução</option>
+          <option value="AJUSTE_POS" th:selected="${tipo == 'AJUSTE_POS'}">Ajuste +</option>
+          <option value="AJUSTE_NEG" th:selected="${tipo == 'AJUSTE_NEG'}">Ajuste −</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-1">Condição</label>
+        <select name="condicao"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          <option value="">Todas</option>
+          <option value="NOVA" th:selected="${condicao == 'NOVA'}">Nova</option>
+          <option value="USADA" th:selected="${condicao == 'USADA'}">Usada</option>
+          <option value="RUIM" th:selected="${condicao == 'RUIM'}">Ruim</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-1">Usuário</label>
+        <select name="usuarioId"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          <option value="">Todos</option>
+          <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nome}"
+                  th:selected="${usuarioId != null and usuarioId == u.id}">Usuário</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-500 mb-1">Máquina</label>
+        <select name="maquinaId"
+                class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          <option value="">Todas</option>
+          <option th:each="m : ${maquinas}" th:value="${m.id}" th:text="${m.nome}"
+                  th:selected="${maquinaId != null and maquinaId == m.id}">Máquina</option>
+        </select>
+      </div>
+      <div class="col-span-2 lg:col-span-4 flex gap-2">
+        <button type="submit"
+                class="bg-gradient-to-r from-indigo-500 to-cyan-400 text-slate-900 font-semibold px-6 py-2.5 rounded-lg hover:brightness-110">
+          Filtrar
+        </button>
+        <a th:href="@{/historico}"
+           class="px-4 py-2.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Limpar</a>
+      </div>
+    </form>
+
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <p th:if="${pagina.itens.isEmpty()}" class="text-sm text-slate-400">
+        Nenhuma movimentação encontrada.
+      </p>
+
+      <ul th:if="${!pagina.itens.isEmpty()}" class="divide-y divide-slate-100">
+        <li th:each="m : ${pagina.itens}" class="py-3 flex items-start gap-3">
+          <span class="w-9 h-9 rounded-lg flex items-center justify-center font-bold shrink-0"
+                th:classappend="${m.diminuiSaldo()} ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'"
+                th:text="${m.diminuiSaldo()} ? '↓' : '↑'">↑</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm text-slate-700">
+              <span class="font-semibold" th:text="${m.tipoDescricao()}">Entrada</span>
+              · <span th:text="${@qtd.formatar(m.quantidade)} + ' ' + ${m.unidade}">5 UN</span>
+              · <span th:text="${m.condicao}">NOVA</span>
+              · <span th:text="${m.pecaNome}">Peça</span>
+              <span class="text-xs text-slate-400 font-mono" th:text="${m.codigoInterno}">P-00001</span>
+            </p>
+            <p class="text-xs text-slate-500 mt-0.5">
+              <span class="font-mono" th:text="${m.posicao}">A-02-C</span>
+              <span th:if="${m.numeroLote}" th:text="'· lote ' + ${m.numeroLote}"></span>
+              <span th:if="${m.validade}" th:text="'· validade ' + ${#temporals.format(m.validade, 'dd/MM/yyyy')}"></span>
+              <span th:if="${m.maquinaNome}" th:text="'· máquina ' + ${m.maquinaNome}"></span>
+              <span th:if="${m.motivo}" th:text="'· motivo ' + ${m.motivo}"></span>
+            </p>
+            <p class="text-xs text-slate-400 mt-0.5">
+              por <span th:text="${m.usuarioNome}">Usuário</span>
+              <span th:if="${m.autorizadoPorNome}" th:text="'· autorizado por ' + ${m.autorizadoPorNome}"></span>
+              <span th:if="${m.observacao}" th:text="'· ' + ${m.observacao}"></span>
+            </p>
+          </div>
+          <span class="text-xs text-slate-400 whitespace-nowrap shrink-0"
+                th:text="${#temporals.format(m.dataHora, 'dd/MM/yyyy HH:mm')}">01/01/2027 08:00</span>
+        </li>
+      </ul>
+
+      <div th:if="${pagina.temAnterior() or pagina.temProxima()}" class="flex items-center justify-between mt-4 pt-4 border-t border-slate-100">
+        <a th:if="${pagina.temAnterior()}"
+           th:href="@{/historico(de=${de},ate=${ate},peca=${peca},tipo=${tipo},condicao=${condicao},usuarioId=${usuarioId},maquinaId=${maquinaId},pagina=${pagina.pagina - 1})}"
+           class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">← Anterior</a>
+        <span th:unless="${pagina.temAnterior()}"></span>
+        <span class="text-xs text-slate-400" th:text="'Página ' + ${pagina.pagina + 1}">Página 1</span>
+        <a th:if="${pagina.temProxima()}"
+           th:href="@{/historico(de=${de},ate=${ate},peca=${peca},tipo=${tipo},condicao=${condicao},usuarioId=${usuarioId},maquinaId=${maquinaId},pagina=${pagina.pagina + 1})}"
+           class="px-4 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">Próxima →</a>
+        <span th:unless="${pagina.temProxima()}"></span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

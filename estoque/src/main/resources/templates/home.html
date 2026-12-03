@@ -165,7 +165,10 @@
 
     <!-- Ultimas movimentacoes (o historico completo vem na Etapa 2.3) -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mt-4">
-      <h2 class="font-semibold text-slate-800">Últimas movimentações</h2>
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="font-semibold text-slate-800">Últimas movimentações</h2>
+        <a th:href="@{/historico}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Ver histórico completo →</a>
+      </div>
 
       <p th:if="${ultimasMovimentacoes.isEmpty()}" class="text-sm text-slate-400 mt-4">
         Nenhuma movimentação registrada ainda.

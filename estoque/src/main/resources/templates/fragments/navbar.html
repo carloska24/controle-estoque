@@ -15,6 +15,7 @@
   <div class="hidden md:flex items-center gap-4 text-sm text-slate-300 overflow-x-auto">
     <a th:href="@{/buscar}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Buscar</a>
     <a th:href="@{/devolucoes}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Devolução</a>
+    <a th:href="@{/historico}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Histórico</a>
     <span sec:authorize="hasRole('ADMIN')" class="flex items-center gap-4">
       <a th:href="@{/usuarios}" class="hover:text-white whitespace-nowrap">Usuários</a>
       <a th:href="@{/pecas}" class="hover:text-white whitespace-nowrap">Peças</a>
@@ -62,6 +63,7 @@
   <div class="md:hidden w-full flex items-center gap-5 text-sm text-slate-300 overflow-x-auto pt-3 mt-3 border-t border-slate-800 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
     <a th:href="@{/buscar}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Buscar</a>
     <a th:href="@{/devolucoes}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Devolução</a>
+    <a th:href="@{/historico}" sec:authorize="isAuthenticated()" class="hover:text-white whitespace-nowrap">Histórico</a>
     <span sec:authorize="hasRole('ADMIN')" class="flex items-center gap-5">
       <a th:href="@{/usuarios}" class="hover:text-white whitespace-nowrap">Usuários</a>
       <a th:href="@{/pecas}" class="hover:text-white whitespace-nowrap">Peças</a>
