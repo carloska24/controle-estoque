@@ -33,7 +33,7 @@
       </div>
     </section>
 
-    <!-- Acoes principais: ainda nao implementadas, mas ja no layout final -->
+    <!-- Acoes principais -->
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
 
       <a th:href="@{/retiradas}"
@@ -59,8 +59,144 @@
 
     </section>
 
+    <!-- Alertas: o selo da barra de topo leva para ca (#alertas) -->
+    <section id="alertas" class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6 scroll-mt-4">
+
+      <!-- Reposicao necessaria: saldo disponivel (NOVA + USADA) <= ponto de pedido -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="font-semibold text-slate-800 flex items-center gap-2">
+            Reposição necessária
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full"
+                  th:classappend="${reposicao.isEmpty()} ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'"
+                  th:text="${reposicao.size()}">0</span>
+          </h2>
+          <a th:if="${!reposicao.isEmpty()}" th:href="@{/reposicao.csv}"
+             class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 border border-indigo-200 rounded-lg px-3 py-1.5 whitespace-nowrap">
+            Exportar planilha
+          </a>
+        </div>
+
+        <p th:if="${reposicao.isEmpty()}" class="text-sm text-slate-400 mt-4">
+          Nenhuma peça abaixo do ponto de pedido.
+        </p>
+
+        <div th:if="${!reposicao.isEmpty()}" class="mt-3 max-h-96 overflow-y-auto -mx-1 px-1">
+          <table class="w-full text-sm">
+            <thead class="text-xs text-slate-400 sticky top-0 bg-white">
+              <tr>
+                <th class="text-left font-medium py-2">Peça</th>
+                <th class="text-right font-medium py-2">Saldo</th>
+                <th class="text-right font-medium py-2">Ponto</th>
+                <th class="text-right font-medium py-2">Comprar</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr th:each="r : ${reposicao}">
+                <td class="py-2 pr-2">
+                  <a th:href="@{/entradas(pecaId=${r.pecaId})}" class="font-medium text-slate-700 hover:text-indigo-600"
+                     th:text="${r.nome}">Nome</a>
+                  <span class="block text-xs text-slate-400 font-mono" th:text="${r.codigoInterno}">P-00001</span>
+                </td>
+                <td class="py-2 text-right font-semibold"
+                    th:classappend="${r.saldoDisponivel.signum() == 0} ? 'text-rose-600' : 'text-amber-600'"
+                    th:text="${@qtd.formatar(r.saldoDisponivel)}">0</td>
+                <td class="py-2 text-right text-slate-500" th:text="${@qtd.formatar(r.pontoPedido)}">5</td>
+                <td class="py-2 text-right text-slate-700"
+                    th:text="${r.qtdSugerida != null} ? ${@qtd.formatar(r.qtdSugerida)} + ' ' + ${r.unidade} : '—'">10 UN</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Validade: vencidos e lotes que vencem em ate 30 dias -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
+        <h2 class="font-semibold text-slate-800 flex items-center gap-2">
+          Validade
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full"
+                th:classappend="${vencimentos.isEmpty()} ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'"
+                th:text="${vencimentos.size()}">0</span>
+        </h2>
+
+        <!-- Resumo por faixa. vencimentos.?[...] e um filtro do Spring (SpEL): pega so os itens daquela faixa. -->
+        <div class="grid grid-cols-4 gap-2 mt-3 text-center">
+          <div class="rounded-lg bg-red-50 border border-red-100 py-2">
+            <p class="text-lg font-bold text-red-700" th:text="${vencimentos.?[faixa == 'VENCIDO'].size()}">0</p>
+            <p class="text-[11px] text-red-600">Vencidos</p>
+          </div>
+          <div class="rounded-lg bg-orange-50 border border-orange-100 py-2">
+            <p class="text-lg font-bold text-orange-700" th:text="${vencimentos.?[faixa == 'ATE_7_DIAS'].size()}">0</p>
+            <p class="text-[11px] text-orange-600">até 7 dias</p>
+          </div>
+          <div class="rounded-lg bg-amber-50 border border-amber-100 py-2">
+            <p class="text-lg font-bold text-amber-700" th:text="${vencimentos.?[faixa == 'ATE_15_DIAS'].size()}">0</p>
+            <p class="text-[11px] text-amber-600">até 15 dias</p>
+          </div>
+          <div class="rounded-lg bg-yellow-50 border border-yellow-100 py-2">
+            <p class="text-lg font-bold text-yellow-700" th:text="${vencimentos.?[faixa == 'ATE_30_DIAS'].size()}">0</p>
+            <p class="text-[11px] text-yellow-700">até 30 dias</p>
+          </div>
+        </div>
+
+        <p th:if="${vencimentos.isEmpty()}" class="text-sm text-slate-400 mt-4">
+          Nenhum lote vencido ou vencendo nos próximos 30 dias.
+        </p>
+
+        <ul th:if="${!vencimentos.isEmpty()}" class="mt-3 max-h-80 overflow-y-auto divide-y divide-slate-100 -mx-1 px-1">
+          <li th:each="v : ${vencimentos}" class="py-2 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-medium text-slate-700 truncate" th:text="${v.nome}">Nome</p>
+              <p class="text-xs text-slate-400">
+                <span th:text="${v.numeroLote != null} ? 'Lote ' + ${v.numeroLote} : 'Sem nº de lote'">Lote</span>
+                · <span th:text="${#temporals.format(v.validade, 'dd/MM/yyyy')}">01/01/2027</span>
+                · saldo <span th:text="${@qtd.formatar(v.saldo)}">5</span>
+              </p>
+            </div>
+            <span class="shrink-0 text-xs font-semibold px-2 py-1 rounded-full whitespace-nowrap"
+                  th:classappend="${v.faixa == 'VENCIDO'} ? 'bg-red-100 text-red-700'
+                                  : (${v.faixa == 'ATE_7_DIAS'} ? 'bg-orange-100 text-orange-700'
+                                  : (${v.faixa == 'ATE_15_DIAS'} ? 'bg-amber-100 text-amber-700' : 'bg-yellow-100 text-yellow-800'))"
+                  th:text="${v.prazoDescricao()}">vence em 5 dias</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Ultimas movimentacoes (o historico completo vem na Etapa 2.3) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mt-4">
+      <h2 class="font-semibold text-slate-800">Últimas movimentações</h2>
+
+      <p th:if="${ultimasMovimentacoes.isEmpty()}" class="text-sm text-slate-400 mt-4">
+        Nenhuma movimentação registrada ainda.
+      </p>
+
+      <ul th:if="${!ultimasMovimentacoes.isEmpty()}" class="mt-3 divide-y divide-slate-100">
+        <li th:each="m : ${ultimasMovimentacoes}" class="py-2.5 flex items-center gap-3">
+          <span class="w-9 h-9 rounded-lg flex items-center justify-center font-bold shrink-0"
+                th:classappend="${m.diminuiSaldo()} ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'"
+                th:text="${m.diminuiSaldo()} ? '↓' : '↑'">↑</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm text-slate-700 truncate">
+              <span class="font-semibold" th:text="${m.tipoDescricao()}">Entrada</span>
+              · <span th:text="${@qtd.formatar(m.quantidade)} + ' ' + ${m.unidade}">5 UN</span>
+              · <span th:text="${m.pecaNome}">Peça</span>
+            </p>
+            <p class="text-xs text-slate-400 truncate">
+              <span th:text="${m.usuarioNome}">Usuário</span>
+              · <span class="font-mono" th:text="${m.posicao}">A-02-C</span>
+              · <span th:text="${m.condicao}">NOVA</span>
+              <span th:if="${m.maquinaNome}" th:text="'· para ' + ${m.maquinaNome}"></span>
+            </p>
+          </div>
+          <span class="text-xs text-slate-400 whitespace-nowrap shrink-0"
+                th:text="${#temporals.format(m.dataHora, 'dd/MM HH:mm')}">01/01 08:00</span>
+        </li>
+      </ul>
+    </section>
+
     <p class="text-center text-slate-400 text-xs mt-8">
-      Etapa 1.6 concluída: pesquisa de peças e telas responsivas.
+      Etapa 2.2: alertas de reposição e validade no painel.
     </p>
   </main>
 </body>

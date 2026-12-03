@@ -26,6 +26,20 @@
   </div>
 
   <div class="flex items-center gap-3">
+    <!-- Contador de alertas (reposicao + validade). "totalAlertas" e colocado
+         em toda pagina pelo AlertaControllerAdvice. Vermelho se houver algum. -->
+    <a th:if="${totalAlertas != null}" th:href="@{/#alertas}"
+       th:title="${totalAlertas} + ' alerta(s): reposição e validade'"
+       class="relative flex items-center justify-center w-9 h-9 rounded-md hover:bg-slate-800 transition-colors">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           class="w-5 h-5" th:classappend="${totalAlertas > 0} ? 'text-white' : 'text-slate-500'">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0" />
+      </svg>
+      <span th:if="${totalAlertas > 0}"
+            class="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center"
+            th:text="${totalAlertas > 99} ? '99+' : ${totalAlertas}">3</span>
+    </a>
     <a th:href="@{/retiradas}" sec:authorize="isAuthenticated()"
        class="text-sm bg-rose-500/20 text-rose-200 hover:bg-rose-500/30 transition-colors px-3 py-1.5 rounded-md whitespace-nowrap">
       Retirar
