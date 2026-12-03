@@ -1,9 +1,11 @@
 package br.com.cadservice.estoque.pesquisa;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -18,6 +20,15 @@ import org.springframework.stereotype.Service;
 @Service
 public class PesquisaService {
 
+    private static final String SELECT_BASE = """
+            SELECT p.id, p.codigo_interno, p.nome, f.nome AS fabricante_nome,
+                   vsp.saldo_disponivel, vsp.ponto_pedido
+            FROM peca p
+            LEFT JOIN fabricante f ON f.id = p.fabricante_id
+            LEFT JOIN v_saldo_peca vsp ON vsp.peca_id = p.id
+            WHERE p.ativo
+            """;
+
     private final JdbcTemplate jdbcTemplate;
 
     public PesquisaService(JdbcTemplate jdbcTemplate) {
@@ -27,14 +38,7 @@ public class PesquisaService {
     public List<PecaResultado> buscar(String termo, String condicao, boolean abaixoPontoPedido,
             boolean validadeProxima) {
 
-        StringBuilder sql = new StringBuilder("""
-                SELECT p.id, p.codigo_interno, p.nome, f.nome AS fabricante_nome,
-                       vsp.saldo_disponivel, vsp.ponto_pedido
-                FROM peca p
-                LEFT JOIN fabricante f ON f.id = p.fabricante_id
-                LEFT JOIN v_saldo_peca vsp ON vsp.peca_id = p.id
-                WHERE p.ativo
-                """);
+        StringBuilder sql = new StringBuilder(SELECT_BASE);
         List<Object> params = new ArrayList<>();
 
         if (termo != null && !termo.isBlank()) {
@@ -73,7 +77,49 @@ public class PesquisaService {
 
         sql.append("ORDER BY p.nome");
 
-        List<PecaResultado> resultados = jdbcTemplate.query(sql.toString(),
+        return executar(sql.toString(), params);
+    }
+
+    /**
+     * Usada na tela de retirada. Primeiro tenta bater EXATAMENTE com
+     * codigo de barras, codigo interno ou part number (e o que o leitor
+     * USB envia); so se nada bater, procura pelo nome. Limita a 10 para
+     * caber na tela do celular.
+     */
+    public List<PecaResultado> localizarParaRetirada(String codigo) {
+        if (codigo == null || codigo.isBlank()) {
+            return List.of();
+        }
+        String digitado = codigo.trim();
+
+        List<PecaResultado> exatas = executar(SELECT_BASE + """
+                AND (lower(p.codigo_barras) = lower(?) OR lower(p.codigo_interno) = lower(?)
+                     OR lower(p.part_number) = lower(?))
+                ORDER BY p.nome LIMIT 10
+                """, List.of(digitado, digitado, digitado));
+        if (!exatas.isEmpty()) {
+            return exatas;
+        }
+        return executar(SELECT_BASE + "AND p.nome ILIKE ? ORDER BY p.nome LIMIT 10", List.of("%" + digitado + "%"));
+    }
+
+    public Optional<PecaResultado> buscarPorId(Long pecaId) {
+        return executar(SELECT_BASE + "AND p.id = ?", List.of(pecaId)).stream().findFirst();
+    }
+
+    /** Proximos lotes a sair, na ordem PEPS (a view v_peps ja entrega ordenado). */
+    public List<SugestaoPeps> sugestoesPeps(Long pecaId) {
+        return jdbcTemplate.query("""
+                SELECT condicao, posicao_codigo, validade, saldo FROM v_peps
+                WHERE peca_id = ? ORDER BY ordem LIMIT 3
+                """,
+                (rs, rowNum) -> new SugestaoPeps(rs.getString("condicao"), rs.getString("posicao_codigo"),
+                        rs.getObject("validade", LocalDate.class), rs.getBigDecimal("saldo")),
+                pecaId);
+    }
+
+    private List<PecaResultado> executar(String sql, List<Object> params) {
+        List<PecaResultado> resultados = jdbcTemplate.query(sql,
                 (rs, rowNum) -> new PecaResultado(rs.getLong("id"), rs.getString("codigo_interno"),
                         rs.getString("nome"), rs.getString("fabricante_nome"), rs.getBigDecimal("saldo_disponivel"),
                         rs.getBigDecimal("ponto_pedido"), new ArrayList<>()),

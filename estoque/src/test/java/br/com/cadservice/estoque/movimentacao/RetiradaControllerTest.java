@@ -10,6 +10,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import br.com.cadservice.estoque.maquina.Maquina;
 import br.com.cadservice.estoque.maquina.MaquinaRepository;
+import br.com.cadservice.estoque.peca.PecaService;
+import br.com.cadservice.estoque.pesquisa.PecaResultado;
+import br.com.cadservice.estoque.usuario.Perfil;
+import br.com.cadservice.estoque.usuario.Usuario;
+import br.com.cadservice.estoque.usuario.UsuarioRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,6 +39,19 @@ class RetiradaControllerTest {
     @Autowired
     private MaquinaRepository maquinaRepository;
 
+    @Autowired
+    private PecaService pecaService;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    private Long usuarioParaPeca() {
+        return usuarioRepository.findByLogin("retirada_ctrl_junit")
+                .orElseGet(() -> usuarioRepository.save(new Usuario("Retirada Ctrl JUnit", "retirada_ctrl_junit",
+                        "x", Perfil.OPERADOR)))
+                .getId();
+    }
+
     @Test
     @WithMockUser(roles = "OPERADOR")
     void operadorConsegueAcessarFormularioDeRetirada() throws Exception {
@@ -44,6 +62,31 @@ class RetiradaControllerTest {
     @WithMockUser(roles = "ADMIN")
     void adminConsegueAcessarFormularioDeRetirada() throws Exception {
         mockMvc.perform(get("/retiradas")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "OPERADOR")
+    void codigoDeBarrasLidoSelecionaAPecaSemPrecisarEscolherEmLista() throws Exception {
+        String codigoBarras = "CTRL-" + System.nanoTime();
+        var peca = pecaService.cadastrar("Peca Leitor Controller JUnit", codigoBarras, null, null, null, null,
+                false, null, null, null, null, usuarioParaPeca());
+
+        mockMvc.perform(get("/retiradas").param("codigo", codigoBarras))
+                .andExpect(status().isOk())
+                .andExpect(result -> {
+                    var selecionada = (PecaResultado) result.getModelAndView().getModel().get("selecionada");
+                    org.assertj.core.api.Assertions.assertThat(selecionada.pecaId()).isEqualTo(peca.getId());
+                })
+                .andExpect(model().attributeDoesNotExist("erro"));
+    }
+
+    @Test
+    @WithMockUser(roles = "OPERADOR")
+    void codigoInexistenteMostraMensagemDePecaNaoEncontrada() throws Exception {
+        mockMvc.perform(get("/retiradas").param("codigo", "nao-existe-" + System.nanoTime()))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("erro"))
+                .andExpect(model().attribute("selecionada", is((Object) null)));
     }
 
     @Test

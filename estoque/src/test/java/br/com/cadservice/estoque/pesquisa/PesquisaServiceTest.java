@@ -103,6 +103,65 @@ class PesquisaServiceTest {
     }
 
     @Test
+    void retiradaLocalizaPorCodigoDeBarrasExatoEPorCodigoInterno() {
+        Usuario usuario = usuarioDeTeste();
+        String codigoBarras = "RET-" + System.nanoTime();
+        Peca peca = pecaService.cadastrar("Peca Leitor Retirada JUnit", codigoBarras, null, null, null, null, false,
+                null, null, null, null, usuario.getId());
+
+        assertThat(pesquisaService.localizarParaRetirada(codigoBarras))
+                .extracting(PecaResultado::pecaId).containsExactly(peca.getId());
+        assertThat(pesquisaService.localizarParaRetirada(peca.getCodigoInterno().toLowerCase()))
+                .extracting(PecaResultado::pecaId).containsExactly(peca.getId());
+    }
+
+    @Test
+    void retiradaNaoTrazParcialDeCodigoQuandoHaCorrespondenciaExata() {
+        Usuario usuario = usuarioDeTeste();
+        String base = "EX-" + System.nanoTime();
+        Peca exata = pecaService.cadastrar("Peca Exata JUnit", base, null, null, null, null, false, null, null,
+                null, null, usuario.getId());
+        pecaService.cadastrar("Peca Parecida JUnit", base + "9", null, null, null, null, false, null, null, null,
+                null, usuario.getId());
+
+        assertThat(pesquisaService.localizarParaRetirada(base))
+                .extracting(PecaResultado::pecaId).containsExactly(exata.getId());
+    }
+
+    @Test
+    void retiradaCaiParaBuscaPorNomeELimitaEmDez() {
+        Usuario usuario = usuarioDeTeste();
+        String marca = "Zzlimite" + System.nanoTime();
+        for (int i = 0; i < 12; i++) {
+            pecaService.cadastrar("Peca " + marca + " " + i, null, null, null, null, null, false, null, null, null,
+                    null, usuario.getId());
+        }
+
+        assertThat(pesquisaService.localizarParaRetirada(marca)).hasSize(10);
+        assertThat(pesquisaService.localizarParaRetirada("inexistente-" + System.nanoTime())).isEmpty();
+        assertThat(pesquisaService.localizarParaRetirada("  ")).isEmpty();
+    }
+
+    @Test
+    void sugestaoPepsMostraPrimeiroOLoteQueVenceAntes() {
+        Usuario usuario = usuarioDeTeste();
+        Posicao posicao = posicaoDeTeste();
+        Peca peca = pecaService.cadastrar("Peca Sugestao Peps JUnit", null, null, null, null, null, true, null,
+                null, null, null, usuario.getId());
+        LocalDate cedo = LocalDate.now().plusDays(10);
+        entradaService.registrar(peca.getId(), posicao.getId(), "NOVA", new BigDecimal("4"), "TARDE",
+                LocalDate.now().plusDays(90), null, usuario.getId());
+        entradaService.registrar(peca.getId(), posicao.getId(), "NOVA", new BigDecimal("2"), "CEDO", cedo, null,
+                usuario.getId());
+
+        List<SugestaoPeps> sugestoes = pesquisaService.sugestoesPeps(peca.getId());
+
+        assertThat(sugestoes).hasSize(2);
+        assertThat(sugestoes.get(0).validade()).isEqualTo(cedo);
+        assertThat(sugestoes.get(0).posicao()).isEqualTo(posicao.getCodigo());
+    }
+
+    @Test
     void buscaPorNomeEncontraAPeca() {
         Usuario usuario = usuarioDeTeste();
         String nome = "Resistor Pesquisa Nome JUnit";
