@@ -1,0 +1,1 @@
+Coloque aqui o arquivo estoque.jar novo e rode o 7_ATUALIZAR.bat.
