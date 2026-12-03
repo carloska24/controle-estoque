@@ -1,0 +1,21 @@
+﻿CONTROLE DE ESTOQUE DE PECAS - MANUTENCAO SMT
+=============================================
+
+POR ONDE COMECAR
+1. Abra o arquivo  GUIA_DO_TECNICO.pdf  (explica tudo, passo a passo).
+2. Instale o Java 21 e o PostgreSQL 18 (o guia mostra como).
+3. Extraia esta pasta em  C:\EstoqueSMT  (nao use Downloads nem OneDrive).
+4. De dois cliques em  1_INSTALAR.bat  e depois em  5_REDE_E_AUTOSTART.bat.
+
+OS ARQUIVOS
+  1_INSTALAR.bat          instala o sistema (1 vez)
+  2_INICIAR.bat           liga o sistema
+  3_PARAR.bat             desliga o sistema
+  4_ENDERECO.bat          mostra o endereco e o QR code do celular
+  5_REDE_E_AUTOSTART.bat  libera a rede, liga com o Windows, agenda o backup (1 vez)
+  6_BACKUP.bat            faz o backup agora
+  7_ATUALIZAR.bat         instala uma versao nova (copie o estoque.jar para a pasta "atualizacao")
+  8_RESTAURAR.bat         volta para um backup
+
+PROPRIETARIO: Wesley Pontes
+DESENVOLVIMENTO: Carlos Alexandre, Cientista de Dados (CADSERVICE, Campinas)

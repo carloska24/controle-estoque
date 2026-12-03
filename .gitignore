@@ -21,3 +21,10 @@ estoque-dados/
 .env.*
 application-local.yml
 application-local.properties
+
+# Pacote gerado para entrega (ZIP) e arquivos locais de uma instalacao de teste
+pacote-pronto/
+pacote/config/
+pacote/dados/
+pacote/app/
+pacote/sql/

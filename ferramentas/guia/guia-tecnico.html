@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Guia do Técnico - Controle de Estoque SMT</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.2pt; line-height: 1.4; color: #1f2937; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 4px 0; color: #0f3d6e; }
+  h2 { font-size: 15pt; color: #0f3d6e; border-bottom: 2px solid #0f3d6e; padding-bottom: 3px; margin: 22px 0 10px 0; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; color: #0f3d6e; margin: 14px 0 4px 0; page-break-after: avoid; }
+  p { margin: 5px 0; }
+  .capa { background: #0f3d6e; color: #fff; padding: 26px 24px; border-radius: 8px; margin-bottom: 14px; }
+  .capa h1 { color: #fff; }
+  .capa p { color: #dbeafe; margin: 2px 0; font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; page-break-inside: avoid; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #e8f0fa; color: #0f3d6e; }
+  code, .arq { font-family: Consolas, "Courier New", monospace; background: #f1f5f9; padding: 1px 5px; border-radius: 3px; font-size: 9.8pt; }
+  .caixa { border-left: 5px solid; padding: 7px 12px; margin: 10px 0; border-radius: 4px; page-break-inside: avoid; }
+  .dica { background: #ecfdf5; border-color: #059669; }
+  .aviso { background: #fffbeb; border-color: #d97706; }
+  .perigo { background: #fef2f2; border-color: #dc2626; }
+  .caixa b.t { display: block; margin-bottom: 2px; }
+  ol, ul { margin: 5px 0 5px 22px; padding: 0; }
+  li { margin: 3px 0; }
+  .passo { page-break-inside: avoid; }
+  .num { display: inline-block; background: #0f3d6e; color: #fff; border-radius: 50%; width: 21px; height: 21px; text-align: center; line-height: 21px; font-size: 10pt; margin-right: 6px; font-weight: bold; }
+  .quebra { page-break-before: always; }
+  .rodape { margin-top: 24px; font-size: 9pt; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 6px; }
+  .linha { border-bottom: 1px solid #1f2937; display: inline-block; width: 190px; }
+</style>
+</head>
+<body>
+
+<div class="capa">
+  <h1>Controle de Estoque de Peças</h1>
+  <p><b>Manutenção SMT</b> &nbsp;|&nbsp; Guia do Técnico: instalar e usar</p>
+  <p>Para quem vai instalar e cuidar do sistema neste computador</p>
+</div>
+
+<h2>1. O que é este sistema</h2>
+<p>É um sistema para controlar as peças do estoque da manutenção do SMT: cadastrar peças, dar <b>entrada</b>, <b>retirar</b> (sempre com a pessoa responsável registrada), saber onde cada peça está guardada, acompanhar a <b>validade</b> e receber <b>alertas de reposição</b>.</p>
+<p>Ele funciona como um site <b>dentro da rede da empresa</b>. Este computador guarda tudo (é o "servidor"). Você e os colegas abrem o sistema no navegador, no PC ou no celular conectado ao Wi-Fi.</p>
+<div class="caixa aviso"><b class="t">Importante</b>Este PC precisa ficar <b>ligado</b> para os outros acessarem. Se ele for desligado, o sistema fica fora do ar até ligar de novo (a partir do passo 5 ele liga sozinho junto com o Windows).</div>
+
+<h2>2. O que vem no pacote</h2>
+<table>
+<tr><th style="width:30%">Arquivo</th><th>Para que serve</th><th style="width:16%">Quando usar</th></tr>
+<tr><td><span class="arq">1_INSTALAR.bat</span></td><td>Instala o sistema (cria o banco de dados e o primeiro administrador)</td><td>1 vez</td></tr>
+<tr><td><span class="arq">2_INICIAR.bat</span></td><td>Liga o sistema</td><td>Se estiver desligado</td></tr>
+<tr><td><span class="arq">3_PARAR.bat</span></td><td>Desliga o sistema</td><td>Raramente</td></tr>
+<tr><td><span class="arq">4_ENDERECO.bat</span></td><td>Mostra o endereço e o QR code para o celular</td><td>Sempre que precisar</td></tr>
+<tr><td><span class="arq">5_REDE_E_AUTOSTART.bat</span></td><td>Libera o acesso pela rede, liga o sistema junto com o Windows e agenda o backup diário</td><td>1 vez</td></tr>
+<tr><td><span class="arq">6_BACKUP.bat</span></td><td>Faz uma cópia de segurança agora</td><td>Antes de mudanças</td></tr>
+<tr><td><span class="arq">7_ATUALIZAR.bat</span></td><td>Instala uma versão nova do sistema</td><td>Quando receber uma</td></tr>
+<tr><td><span class="arq">8_RESTAURAR.bat</span></td><td>Volta o sistema para um backup anterior</td><td>Só em emergência</td></tr>
+</table>
+
+<h2 class="quebra">3. Antes de instalar</h2>
+<p>O sistema precisa de dois programas gratuitos. Instale os dois <b>antes</b> de rodar o <span class="arq">1_INSTALAR.bat</span>. Se o computador já tiver algum deles, confira a versão.</p>
+
+<h3>3.1 Java 21</h3>
+<ol>
+<li>Acesse <b>adoptium.net</b> e escolha <b>Temurin 21 (LTS)</b> para Windows (arquivo <code>.msi</code>).</li>
+<li>Instale com as opções padrão. Ele será instalado em <i>Arquivos de Programas</i>, o que é o correto.</li>
+</ol>
+
+<h3>3.2 PostgreSQL 18 (banco de dados)</h3>
+<ol>
+<li>Acesse <b>postgresql.org/download/windows</b> e baixe o instalador do <b>PostgreSQL 18</b>.</li>
+<li>Instale com as opções padrão e mantenha a porta <b>5432</b>.</li>
+<li>Em um momento a instalação pede uma <b>senha para o usuário "postgres"</b>. Crie uma senha forte e <b>anote em local seguro</b>: o instalador do sistema vai pedi-la uma única vez.</li>
+<li>Não precisa instalar nenhum programa adicional que o instalador oferecer no final.</li>
+</ol>
+<div class="caixa perigo"><b class="t">Não perca a senha do "postgres"</b>Sem ela, só um especialista consegue recuperar o acesso ao banco. Guarde-a com o responsável pelo sistema.</div>
+
+<h2>4. Instalar o sistema</h2>
+<div class="passo"><p><span class="num">1</span><b>Desbloqueie o arquivo ZIP.</b> Clique com o botão direito no ZIP &gt; <b>Propriedades</b> &gt; marque <b>Desbloquear</b> &gt; OK. (Sem isso, o Windows pode bloquear os arquivos com o aviso "Windows protegeu o seu computador".)</p></div>
+<div class="passo"><p><span class="num">2</span><b>Extraia o ZIP</b> para a pasta <code>C:\EstoqueSMT</code>.</p></div>
+<div class="caixa aviso"><b class="t">Escolha bem a pasta</b>Não use "Downloads", "Área de Trabalho" nem pastas do OneDrive. Use <code>C:\EstoqueSMT</code>. Os dados do sistema (banco, fotos, backups) ficarão dentro dela.</div>
+<div class="passo"><p><span class="num">3</span>Dê dois cliques em <span class="arq">1_INSTALAR.bat</span>. Quando o Windows perguntar se permite alterações, clique em <b>Sim</b>.</p></div>
+<div class="passo"><p><span class="num">4</span>Responda ao que for pedido na janela:</p>
+<ul>
+<li><b>Senha do "postgres"</b>: a que você anotou no passo 3.2 (ela não aparece enquanto você digita).</li>
+<li><b>Login, nome e senha do administrador</b>: é quem vai cadastrar peças e usuários. A senha deve ter pelo menos 8 caracteres.</li>
+</ul></div>
+<div class="passo"><p><span class="num">5</span>Aguarde. No final aparece <b>"INSTALAÇÃO CONCLUÍDA COM SUCESSO"</b> e os endereços do sistema. Se aparecer um erro em vermelho, leia a mensagem: ela diz o que fazer. Nada é apagado, então pode rodar o instalador de novo.</p></div>
+<div class="caixa dica"><b class="t">Instalar de novo é seguro</b>Rodar o <span class="arq">1_INSTALAR.bat</span> outra vez não apaga o banco, as fotos nem os usuários.</div>
+
+<h2 class="quebra">5. Liberar a rede e ligar sozinho</h2>
+<p>Dê dois cliques em <span class="arq">5_REDE_E_AUTOSTART.bat</span> (clique em <b>Sim</b> no aviso do Windows). Ele faz três coisas, uma única vez:</p>
+<ol>
+<li><b>Libera a porta no firewall</b> do Windows, só para redes privadas (a porta padrão é a <b>38080</b>).</li>
+<li><b>Liga o sistema sozinho</b>, 1 minuto depois de o Windows iniciar, sem precisar entrar com usuário.</li>
+<li><b>Agenda um backup</b> automático todo dia às 22:00.</li>
+</ol>
+<div class="caixa aviso"><b class="t">Se aparecer "rede pública"</b>Se o script avisar que a rede está como <b>Pública</b>, celulares e outros PCs não conseguem acessar. Se for a rede da empresa, mude: <i>Configurações &gt; Rede e Internet &gt; (sua rede) &gt; Perfil de rede &gt; Privada</i>. Em caso de dúvida, pergunte à TI.</div>
+<div class="caixa dica"><b class="t">Peça à TI: IP fixo</b>Peça à TI para <b>reservar um IP fixo</b> para este PC. Se o IP mudar, o endereço usado nos celulares e nos favoritos deixa de funcionar. Se a empresa tiver um firewall próprio, peça para liberar a porta <b>38080</b> para este PC.</div>
+<p>Depois, dê dois cliques em <span class="arq">2_INICIAR.bat</span> para ligar o sistema agora (ou reinicie o PC e espere 2 minutos).</p>
+
+<h2>6. Usar no computador</h2>
+<ol>
+<li>Abra o navegador (Edge ou Chrome) e digite <code>http://localhost:38080</code>.</li>
+<li>Entre com o login e a senha do administrador criados na instalação.</li>
+<li>Em <b>Usuários</b>, cadastre os demais usuários. Há dois perfis: <b>ADMIN</b> (cadastros, ajustes, usuários, autoriza retirada de peça usada) e <b>OPERADOR</b> (retira, dá entrada e pesquisa).</li>
+<li>Em outros computadores da rede, use o endereço com o IP deste PC (veja o <span class="arq">4_ENDERECO.bat</span>), por exemplo <code>http://192.168.1.70:38080</code>.</li>
+</ol>
+<div class="caixa dica"><b class="t">Leitor de código de barras (USB)</b>No computador, o leitor USB funciona como um teclado: clique no campo de código e passe a peça no leitor. Não precisa instalar nada.</div>
+
+<h2>7. Usar no celular (pelo Wi-Fi)</h2>
+<ol>
+<li>No PC do sistema, dê dois cliques em <span class="arq">4_ENDERECO.bat</span>. Uma imagem com um <b>QR code</b> abre na tela.</li>
+<li>No celular, conecte-se ao <b>mesmo Wi-Fi</b> do PC e aponte a câmera para o QR code. Abra o endereço que aparecer.</li>
+<li>Se preferir, digite o endereço no navegador do celular, por exemplo <code>http://192.168.1.70:38080</code>.</li>
+<li>Para abrir mais rápido, use a opção do navegador <b>"Adicionar à tela inicial"</b>.</li>
+</ol>
+<div class="caixa aviso"><b class="t">O celular precisa de internet</b>O visual das telas é carregado da internet. Sem internet no celular (ou nos PCs), as telas aparecem sem formatação. O Wi-Fi da empresa precisa dar acesso à internet.</div>
+<div class="caixa aviso"><b class="t">Leitura de código por câmera: ainda não disponível</b>Por segurança, a câmera do celular só funciona em conexão segura (HTTPS), que será configurada com a TI numa etapa futura. Por enquanto, no celular, <b>digite o código ou busque pelo nome</b> da peça. Tudo o mais funciona normalmente.</div>
+
+<h2 class="quebra">8. No dia a dia</h2>
+<table>
+<tr><th style="width:26%">Eu quero...</th><th>Faça isto</th></tr>
+<tr><td>Ligar o sistema</td><td>Normalmente não precisa: ele liga sozinho com o Windows. Se estiver desligado: <span class="arq">2_INICIAR.bat</span></td></tr>
+<tr><td>Desligar o sistema</td><td><span class="arq">3_PARAR.bat</span> (os dados continuam guardados)</td></tr>
+<tr><td>Saber o endereço</td><td><span class="arq">4_ENDERECO.bat</span></td></tr>
+<tr><td>Fazer um backup agora</td><td><span class="arq">6_BACKUP.bat</span>. Os arquivos ficam em <code>dados\backup</code></td></tr>
+<tr><td>Instalar versão nova</td><td>Copie o arquivo <code>estoque.jar</code> recebido para a pasta <code>atualizacao</code> e rode o <span class="arq">7_ATUALIZAR.bat</span>. Ele faz backup antes e <b>volta sozinho</b> para a versão anterior se a nova não ligar</td></tr>
+<tr><td>Voltar para um backup</td><td><span class="arq">8_RESTAURAR.bat</span>: escolha o backup e digite SIM. Os dados registrados depois dele são perdidos (um backup de segurança do estado atual é feito antes)</td></tr>
+</table>
+
+<h3>Sobre os backups</h3>
+<ul>
+<li>O backup automático roda todo dia às 22:00 (se o PC estiver desligado, roda assim que ligar) e guarda os <b>últimos 30 dias</b>.</li>
+<li>Cada backup tem o banco de dados (<code>.dump</code>) e as fotos (<code>-fotos.zip</code>).</li>
+</ul>
+<div class="caixa perigo"><b class="t">Backup só neste PC não basta</b>Se o disco do computador falhar, os backups se perdem junto. Peça à TI uma pasta de rede ou use um pendrive/disco externo. Depois abra o arquivo <code>config\estoque.env</code> no Bloco de Notas e acrescente uma linha, por exemplo:<br><code>ESTOQUE_BACKUP_EXTRA=E:\BackupEstoque</code><br>A partir daí, cada backup também é copiado para lá. Não compartilhe o <code>estoque.env</code>: ele contém a senha do banco.</div>
+
+<h2>9. Problemas comuns</h2>
+<table>
+<tr><th style="width:30%">Problema</th><th>O que fazer</th></tr>
+<tr><td>O celular ou outro PC não abre o endereço</td><td>1) Confira se o sistema está ligado (<span class="arq">4_ENDERECO.bat</span> mostra). 2) Confira se o aparelho está no <b>mesmo Wi-Fi</b>. 3) Rode o <span class="arq">5_REDE_E_AUTOSTART.bat</span> e veja se o aviso de "rede pública" aparece. 4) O IP pode ter mudado: veja o endereço atual no <span class="arq">4_ENDERECO.bat</span> e peça à TI um IP fixo.</td></tr>
+<tr><td>As telas aparecem "sem cor", feias</td><td>O aparelho está sem internet. Conecte-o a uma rede com acesso à internet.</td></tr>
+<tr><td>O sistema não liga</td><td>Abra a pasta <code>dados\logs</code>, e envie os arquivos <code>sistema.log</code> e <code>sistema-erro.log</code> para o contato do final deste guia. Confira se o serviço <b>postgresql-x64-18</b> está iniciado (Serviços do Windows).</td></tr>
+<tr><td>"A porta está ocupada"</td><td>Outro programa usa a porta do sistema. Rode o <span class="arq">3_PARAR.bat</span> e tente de novo. Se continuar, avise o contato.</td></tr>
+<tr><td>Esqueci a senha de um usuário</td><td>Entre como <b>administrador</b>, abra <b>Usuários</b> e defina uma senha nova para a pessoa.</td></tr>
+<tr><td>Esqueci a senha do <b>administrador</b></td><td>Entre em contato com o responsável (veja o final do guia). Não tente mexer no banco de dados por conta própria.</td></tr>
+<tr><td>Troquei de PC ou o PC quebrou</td><td>Instale o sistema no PC novo (passos 3 a 5), copie um backup para a pasta <code>dados\backup</code> do PC novo e use o <span class="arq">8_RESTAURAR.bat</span>.</td></tr>
+</table>
+
+<h2>10. Cuidados de segurança</h2>
+<ul>
+<li>O sistema só deve ser usado <b>dentro da rede da empresa</b>. Não o exponha à internet.</li>
+<li>Cada pessoa usa o <b>seu próprio</b> login. Isso é o que registra quem retirou cada peça.</li>
+<li>Não envie por e-mail nem compartilhe a pasta <code>config</code> (tem a senha do banco) nem a pasta <code>dados</code>.</li>
+<li>Peças com condição <b>Usada</b> só saem com a autorização do administrador, e isso fica registrado.</li>
+</ul>
+
+<h2>11. Contatos</h2>
+<table>
+<tr><td style="width:30%"><b>Proprietário do sistema</b></td><td>Wesley Pontes</td></tr>
+<tr><td><b>Desenvolvimento</b></td><td>Carlos Alexandre, Cientista de Dados (CADSERVICE, Campinas)</td></tr>
+<tr><td><b>Telefone / ramal</b></td><td><span class="linha">&nbsp;</span></td></tr>
+<tr><td><b>Endereço do sistema</b></td><td><span class="linha">&nbsp;</span></td></tr>
+<tr><td><b>Local da pasta do sistema</b></td><td><code>C:\EstoqueSMT</code></td></tr>
+<tr><td><b>Local da cópia de backup extra</b></td><td><span class="linha">&nbsp;</span></td></tr>
+</table>
+<p class="rodape">Controle de Estoque de Peças | Manutenção SMT. Guia do Técnico. Ao pedir ajuda, envie sempre os arquivos da pasta <code>dados\logs</code> e descreva o que aconteceu.</p>
+
+</body>
+</html>
