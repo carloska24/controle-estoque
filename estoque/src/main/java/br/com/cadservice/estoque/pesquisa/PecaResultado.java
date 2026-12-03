@@ -9,7 +9,7 @@ import java.util.List;
  * uma lista editavel -- nao List.of().
  */
 public record PecaResultado(Long pecaId, String codigoInterno, String nome, String fabricanteNome,
-        BigDecimal saldoDisponivel, BigDecimal pontoPedido, List<String> posicoes) {
+        BigDecimal saldoDisponivel, BigDecimal pontoPedido, List<String> posicoes, String fotoCaminho) {
 
     public boolean isAbaixoPontoPedido() {
         return pontoPedido != null && saldoDisponivel != null && saldoDisponivel.compareTo(pontoPedido) <= 0;

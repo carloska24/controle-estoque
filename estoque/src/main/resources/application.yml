@@ -24,5 +24,17 @@ spring:
   thymeleaf:
     cache: false
 
+  # Foto da peca: limite de 5 MB por arquivo (o servico confere de novo).
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
 server:
   port: 8080
+
+estoque:
+  fotos:
+    # Pasta das fotos, FORA do repositorio. Para mudar sem editar o arquivo,
+    # defina a variavel de ambiente ESTOQUE_FOTOS_PASTA.
+    pasta: C:/estoque-dados/fotos

@@ -20,6 +20,7 @@ public class Peca {
     private boolean controlaValidade;
     private BigDecimal pontoPedido;
     private BigDecimal qtdSugerida;
+    private String fotoCaminho; // nome do arquivo da foto (opcional); null = sem foto
     private boolean ativo;
     private Long criadoPor;
     private Instant criadoEm;
@@ -91,6 +92,10 @@ public class Peca {
 
     public BigDecimal getQtdSugerida() {
         return qtdSugerida;
+    }
+
+    public String getFotoCaminho() {
+        return fotoCaminho;
     }
 
     public boolean isAtivo() {

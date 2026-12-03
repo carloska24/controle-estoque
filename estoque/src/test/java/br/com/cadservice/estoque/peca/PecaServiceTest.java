@@ -72,6 +72,26 @@ class PecaServiceTest {
     }
 
     @Test
+    void varias_pecas_sem_codigo_de_barras_podem_ser_cadastradas_mesmo_com_texto_vazio() {
+        // O formulario manda "" (e nao null) quando o campo fica em branco.
+        // codigo_barras e UNIQUE: antes da correcao, so a PRIMEIRA peca passava.
+        Long usuarioId = usuarioRepository.findByLogin("peca_vazio_junit")
+                .orElseGet(() -> usuarioRepository.save(new Usuario("Peca Vazio JUnit", "peca_vazio_junit", "x",
+                        Perfil.ADMIN)))
+                .getId();
+
+        Peca a = pecaService.cadastrar("Peca Vazia A " + System.nanoTime(), "", "  ", "", null, null, false, null,
+                null, null, null, usuarioId);
+        Peca b = pecaService.cadastrar("Peca Vazia B " + System.nanoTime(), "", "", "", null, null, false, null,
+                null, null, null, usuarioId);
+
+        assertThat(a.getCodigoBarras()).isNull();
+        assertThat(a.getPartNumber()).isNull();
+        assertThat(a.getDescricao()).isNull();
+        assertThat(b.getCodigoBarras()).isNull();
+    }
+
+    @Test
     void cadastrarGeraCodigoInternoEAssociaFornecedoresEMaquinas() {
         Fabricante fabricante = fabricanteRepository.save(new Fabricante(NOME_TESTE));
         Fornecedor fornecedor = fornecedorRepository.save(new Fornecedor(NOME_TESTE, null));

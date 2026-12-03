@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Etiquetas - Estoque SMT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Cada etiqueta tem tamanho fisico fixo (70 x 35 mm). Na impressao
+       so as etiquetas saem no papel: a barra e os botoes ficam escondidos. */
+    .etiqueta { width: 70mm; height: 35mm; box-sizing: border-box; padding: 2.5mm;
+                display: flex; align-items: center; gap: 3mm; background: #fff;
+                border: 1px dashed #94a3b8; overflow: hidden; break-inside: avoid; }
+    .etiqueta img { width: 28mm; height: 28mm; flex-shrink: 0; }
+    .etiqueta .codigo { font-family: ui-monospace, monospace; font-weight: 700; font-size: 5mm; line-height: 1.1; }
+    .etiqueta .nome { font-size: 3.2mm; line-height: 1.2; max-height: 12mm; overflow: hidden; }
+    .etiqueta .fab { font-size: 2.6mm; color: #475569; }
+    @media print {
+      @page { margin: 8mm; }
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .etiqueta { border: 1px solid #cbd5e1; }
+      .folha { gap: 2mm !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100">
+  <div class="no-print bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <a th:href="@{/pecas}" class="text-sm text-slate-300 hover:text-white">← Voltar para as peças</a>
+    <div class="flex items-center gap-3">
+      <span class="text-sm text-slate-300" th:text="${pecas.size()} + ' etiqueta(s)'">1 etiqueta(s)</span>
+      <button type="button" onclick="window.print()"
+              class="bg-gradient-to-r from-indigo-500 to-cyan-400 text-slate-900 font-semibold px-5 py-2 rounded-lg hover:brightness-110">
+        Imprimir
+      </button>
+    </div>
+  </div>
+
+  <main class="p-4 sm:p-6">
+    <p th:if="${pecas.isEmpty()}" class="no-print text-slate-500 text-sm">
+      Nenhuma peça escolhida. Volte à lista e marque as peças que deseja etiquetar.
+    </p>
+
+    <div class="folha flex flex-wrap gap-3">
+      <div th:each="p : ${pecas}" class="etiqueta">
+        <!-- O QR contem o codigo interno (ex.: P-00123): o leitor digita esse
+             texto na tela de retirada/entrada e a peca e localizada na hora. -->
+        <img th:src="@{/qr/{id}.png(id=${p.id})}" th:alt="'QR ' + ${p.codigoInterno}" />
+        <div class="min-w-0">
+          <p class="codigo" th:text="${p.codigoInterno}">P-00001</p>
+          <p class="nome" th:text="${p.nome}">Nome da peça</p>
+          <p class="fab" th:if="${p.fabricanteId != null and fabricantesPorId[p.fabricanteId] != null}"
+             th:text="${fabricantesPorId[p.fabricanteId].nome}">Fabricante</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

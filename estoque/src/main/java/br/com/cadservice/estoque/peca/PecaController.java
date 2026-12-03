@@ -1,6 +1,7 @@
 package br.com.cadservice.estoque.peca;
 
 import br.com.cadservice.estoque.fabricante.FabricanteRepository;
+import br.com.cadservice.estoque.foto.FotoService;
 import br.com.cadservice.estoque.fornecedor.FornecedorRepository;
 import br.com.cadservice.estoque.maquina.MaquinaRepository;
 import br.com.cadservice.estoque.seguranca.UsuarioDetails;
@@ -13,8 +14,11 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class PecaController {
@@ -24,10 +28,12 @@ public class PecaController {
     private final FabricanteRepository fabricanteRepository;
     private final FornecedorRepository fornecedorRepository;
     private final MaquinaRepository maquinaRepository;
+    private final FotoService fotoService;
 
     public PecaController(PecaRepository pecaRepository, PecaService pecaService,
             FabricanteRepository fabricanteRepository, FornecedorRepository fornecedorRepository,
-            MaquinaRepository maquinaRepository) {
+            MaquinaRepository maquinaRepository, FotoService fotoService) {
+        this.fotoService = fotoService;
         this.pecaRepository = pecaRepository;
         this.pecaService = pecaService;
         this.fabricanteRepository = fabricanteRepository;
@@ -56,12 +62,24 @@ public class PecaController {
             @RequestParam(required = false) BigDecimal qtdSugerida,
             @RequestParam(required = false) List<Long> fornecedorIds,
             @RequestParam(required = false) List<Long> maquinaIds,
+            @RequestParam(required = false) MultipartFile foto,
             @AuthenticationPrincipal UsuarioDetails principal,
-            Model model) {
+            Model model, RedirectAttributes redirect) {
         try {
             Peca criada = pecaService.cadastrar(nome, codigoBarras, partNumber, descricao, unidade, fabricanteId,
                     controlaValidade, pontoPedido, qtdSugerida, fornecedorIds, maquinaIds,
                     principal.getUsuario().getId());
+
+            // A foto e opcional e vem DEPOIS de a peca estar gravada: se ela
+            // for invalida, a peca fica cadastrada e so avisamos do problema.
+            if (foto != null && !foto.isEmpty()) {
+                try {
+                    fotoService.salvar(criada.getId(), foto);
+                } catch (IllegalArgumentException | IllegalStateException e) {
+                    redirect.addFlashAttribute("fotoErro", "A peça foi cadastrada, mas a foto não foi salva: "
+                            + e.getMessage());
+                }
+            }
             return "redirect:/pecas?criada=" + criada.getCodigoInterno();
         } catch (DataIntegrityViolationException e) {
             model.addAttribute("erro", "Não foi possível cadastrar: confira o código de barras (já pode estar em uso).");
@@ -71,6 +89,42 @@ public class PecaController {
             adicionarListasDoFormulario(model);
             return "pecas";
         }
+    }
+
+    /** Adiciona ou troca a foto de uma peca ja cadastrada. */
+    @PostMapping("/pecas/{id}/foto")
+    public String enviarFoto(@PathVariable Long id, @RequestParam(required = false) MultipartFile foto,
+            RedirectAttributes redirect) {
+        try {
+            fotoService.salvar(id, foto);
+            redirect.addFlashAttribute("fotoOk", "Foto salva.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            redirect.addFlashAttribute("fotoErro", e.getMessage());
+        }
+        return "redirect:/pecas";
+    }
+
+    @PostMapping("/pecas/{id}/foto/remover")
+    public String removerFoto(@PathVariable Long id, RedirectAttributes redirect) {
+        fotoService.remover(id);
+        redirect.addFlashAttribute("fotoOk", "Foto removida.");
+        return "redirect:/pecas";
+    }
+
+    /**
+     * Folha de etiquetas para imprimir: uma etiqueta por peca marcada
+     * (ou uma so, pelo botao "Etiqueta" da linha). Limite de 100 por vez.
+     */
+    @GetMapping("/pecas/etiquetas")
+    public String etiquetas(@RequestParam(required = false) List<Long> ids, Model model) {
+        List<Long> escolhidos = ids == null ? List.of() : ids.stream().distinct().limit(100).toList();
+        List<Peca> pecas = new java.util.ArrayList<>();
+        pecaRepository.findAllById(escolhidos).forEach(pecas::add);
+        pecas.sort(java.util.Comparator.comparing(Peca::getCodigoInterno));
+        model.addAttribute("pecas", pecas);
+        model.addAttribute("fabricantesPorId", fabricanteRepository.findAll().stream()
+                .collect(Collectors.toMap(f -> f.getId(), Function.identity())));
+        return "etiquetas";
     }
 
     private void adicionarListasDoFormulario(Model model) {

@@ -35,8 +35,12 @@ public class PecaService {
         // salvamos uma vez com um codigo temporario (unico, e curto o
         // bastante para a coluna) e, logo em seguida, atualizamos para
         // o codigo de verdade baseado no id.
-        Peca peca = new Peca("TMP-" + System.nanoTime(), codigoBarras, partNumber, nome, descricao, unidadeFinal,
-                fabricanteId, controlaValidade, pontoPedido, qtdSugerida, criadoPor);
+        // O formulario envia campo vazio como "" (texto vazio), nao como null.
+        // codigo_barras e UNIQUE: "" so poderia existir em UMA peca. Gravando
+        // NULL, o banco aceita varias pecas sem codigo de barras.
+        Peca peca = new Peca("TMP-" + System.nanoTime(), nuloSeVazio(codigoBarras), nuloSeVazio(partNumber), nome,
+                nuloSeVazio(descricao), unidadeFinal, fabricanteId, controlaValidade, pontoPedido, qtdSugerida,
+                criadoPor);
         peca = pecaRepository.save(peca);
 
         peca.setCodigoInterno("P-" + String.format("%05d", peca.getId()));
@@ -57,5 +61,9 @@ public class PecaService {
             }
         }
         return peca;
+    }
+
+    private static String nuloSeVazio(String texto) {
+        return (texto == null || texto.isBlank()) ? null : texto.trim();
     }
 }

@@ -22,7 +22,7 @@ public class PesquisaService {
 
     private static final String SELECT_BASE = """
             SELECT p.id, p.codigo_interno, p.nome, f.nome AS fabricante_nome,
-                   vsp.saldo_disponivel, vsp.ponto_pedido
+                   vsp.saldo_disponivel, vsp.ponto_pedido, p.foto_caminho
             FROM peca p
             LEFT JOIN fabricante f ON f.id = p.fabricante_id
             LEFT JOIN v_saldo_peca vsp ON vsp.peca_id = p.id
@@ -134,7 +134,7 @@ public class PesquisaService {
         List<PecaResultado> resultados = jdbcTemplate.query(sql,
                 (rs, rowNum) -> new PecaResultado(rs.getLong("id"), rs.getString("codigo_interno"),
                         rs.getString("nome"), rs.getString("fabricante_nome"), rs.getBigDecimal("saldo_disponivel"),
-                        rs.getBigDecimal("ponto_pedido"), new ArrayList<>()),
+                        rs.getBigDecimal("ponto_pedido"), new ArrayList<>(), rs.getString("foto_caminho")),
                 params.toArray());
 
         carregarPosicoesEmDestaque(resultados);

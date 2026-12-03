@@ -50,12 +50,17 @@
     <!-- Passo 2: peca escolhida e dados da entrada -->
     <section th:if="${selecionada != null}" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
       <div class="flex items-start justify-between gap-3">
-        <div>
-          <p class="text-lg font-semibold text-slate-800" th:text="${selecionada.nome}">Nome</p>
-          <p class="text-xs text-slate-400">
-            <span class="font-mono" th:text="${selecionada.codigoInterno}">P-00001</span>
-            <span th:if="${selecionada.fabricanteNome}" th:text="' · ' + ${selecionada.fabricanteNome}"></span>
-          </p>
+        <div class="flex items-start gap-3 min-w-0">
+          <img th:if="${selecionada.fotoCaminho != null}"
+               th:src="@{/fotos/{id}(id=${selecionada.pecaId},v=${selecionada.fotoCaminho})}" alt=""
+               class="w-16 h-16 rounded-lg object-cover border border-slate-200 shrink-0" />
+          <div class="min-w-0">
+            <p class="text-lg font-semibold text-slate-800" th:text="${selecionada.nome}">Nome</p>
+            <p class="text-xs text-slate-400">
+              <span class="font-mono" th:text="${selecionada.codigoInterno}">P-00001</span>
+              <span th:if="${selecionada.fabricanteNome}" th:text="' · ' + ${selecionada.fabricanteNome}"></span>
+            </p>
+          </div>
         </div>
         <p class="text-right shrink-0">
           <span class="block text-xs text-slate-400">Saldo atual</span>

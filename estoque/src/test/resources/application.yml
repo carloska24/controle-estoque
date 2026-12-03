@@ -11,3 +11,8 @@ spring:
     baseline-version: 1
     baseline-description: "Schema inicial (schema.sql)"
     clean-disabled: true
+
+estoque:
+  fotos:
+    # Nos testes as fotos vao para a pasta temporaria, nunca para a pasta de verdade.
+    pasta: ${java.io.tmpdir}/estoque-fotos-teste

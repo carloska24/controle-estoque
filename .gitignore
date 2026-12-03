@@ -11,6 +11,11 @@ estoque/.mvn/wrapper/maven-wrapper.jar
 .project
 .settings/
 
+# Fotos das pecas e backups ficam fora do repositorio; se alguem apontar a
+# pasta para dentro do projeto, o git nao deve versionar
+fotos/
+estoque-dados/
+
 # Nunca versionar senha, chave ou configuracao local
 *.env
 .env.*
