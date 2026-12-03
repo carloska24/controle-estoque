@@ -68,7 +68,7 @@
           </div>
           <div class="text-right shrink-0">
             <p class="text-sm font-semibold text-slate-700"
-               th:text="'Saldo: ' + (${r.saldoDisponivel} ?: 0)">Saldo: 0</p>
+               th:text="'Saldo: ' + (${r.saldoDisponivel != null} ? ${@qtd.formatar(r.saldoDisponivel)} : '0')">Saldo: 0</p>
             <span th:if="${r.abaixoPontoPedido}"
                   class="inline-block mt-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
               Abaixo do ponto de pedido

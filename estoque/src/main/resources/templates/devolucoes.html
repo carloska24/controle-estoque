@@ -28,7 +28,7 @@
                   class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
             <option value="" disabled selected>Selecione...</option>
             <option th:each="s : ${pendentes}" th:value="${s.id}"
-                    th:text="${s.codigoInterno + ' - ' + s.nome + ' (' + s.condicao + ', pendente: ' + s.pendente + ')'}">
+                    th:text="${s.codigoInterno + ' - ' + s.nome + ' (' + s.condicao + ', pendente: ' + @qtd.formatar(s.pendente) + ')'}">
               Retirada
             </option>
           </select>

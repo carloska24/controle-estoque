@@ -95,6 +95,8 @@ public class RetiradaController {
         model.addAttribute("selecionada", selecionada);
         model.addAttribute("sugestoes", selecionada == null ? List.of()
                 : pesquisaService.sugestoesPeps(selecionada.pecaId()));
+        model.addAttribute("vencidos", selecionada == null ? List.of()
+                : pesquisaService.lotesVencidos(selecionada.pecaId()));
         model.addAttribute("maquinas", maquinaRepository.findByAtivoTrueOrderByNomeAsc());
         model.addAttribute("motivos", MOTIVOS);
     }

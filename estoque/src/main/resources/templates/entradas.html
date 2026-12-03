@@ -42,7 +42,7 @@
             <span class="block font-medium text-slate-700" th:text="${o.nome}">Nome</span>
             <span class="block text-xs text-slate-400 font-mono" th:text="${o.codigoInterno}">P-00001</span>
           </span>
-          <span class="text-sm text-slate-600" th:text="'Saldo: ' + (${o.saldoDisponivel} ?: 0)">Saldo: 0</span>
+          <span class="text-sm text-slate-600" th:text="'Saldo: ' + (${o.saldoDisponivel != null} ? ${@qtd.formatar(o.saldoDisponivel)} : '0')">Saldo: 0</span>
         </a>
       </div>
     </section>
@@ -59,7 +59,7 @@
         </div>
         <p class="text-right shrink-0">
           <span class="block text-xs text-slate-400">Saldo atual</span>
-          <span class="text-2xl font-bold text-slate-800" th:text="${selecionada.saldoDisponivel} ?: 0">0</span>
+          <span class="text-2xl font-bold text-slate-800" th:text="${selecionada.saldoDisponivel != null} ? ${@qtd.formatar(selecionada.saldoDisponivel)} : '0'">0</span>
         </p>
       </div>
 

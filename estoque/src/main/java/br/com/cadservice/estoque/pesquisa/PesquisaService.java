@@ -107,12 +107,24 @@ public class PesquisaService {
         return executar(SELECT_BASE + "AND p.id = ?", List.of(pecaId)).stream().findFirst();
     }
 
-    /** Proximos lotes a sair, na ordem PEPS (a view v_peps ja entrega ordenado). */
+    /**
+     * Proximos lotes a sair, na ordem PEPS (a view v_peps ja entrega
+     * ordenado). Lote vencido fica de fora: ele nao vai para maquina,
+     * so sai com o motivo VENCIMENTO (ver lotesVencidos).
+     */
     public List<SugestaoPeps> sugestoesPeps(Long pecaId) {
-        return jdbcTemplate.query("""
-                SELECT condicao, posicao_codigo, validade, saldo FROM v_peps
-                WHERE peca_id = ? ORDER BY ordem LIMIT 3
-                """,
+        return lotesPeps(pecaId, "AND (validade IS NULL OR validade >= CURRENT_DATE)");
+    }
+
+    /** Lotes vencidos com saldo: aparecem em vermelho na tela de retirada. */
+    public List<SugestaoPeps> lotesVencidos(Long pecaId) {
+        return lotesPeps(pecaId, "AND validade < CURRENT_DATE");
+    }
+
+    private List<SugestaoPeps> lotesPeps(Long pecaId, String filtroValidade) {
+        return jdbcTemplate.query(
+                "SELECT condicao, posicao_codigo, validade, saldo FROM v_peps WHERE peca_id = ? "
+                        + filtroValidade + " ORDER BY ordem LIMIT 3",
                 (rs, rowNum) -> new SugestaoPeps(rs.getString("condicao"), rs.getString("posicao_codigo"),
                         rs.getObject("validade", LocalDate.class), rs.getBigDecimal("saldo")),
                 pecaId);

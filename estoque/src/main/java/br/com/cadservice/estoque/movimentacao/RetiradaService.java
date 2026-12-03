@@ -1,5 +1,6 @@
 package br.com.cadservice.estoque.movimentacao;
 
+import br.com.cadservice.estoque.web.FormatoQuantidade;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,9 +14,17 @@ import org.springframework.transaction.annotation.Transactional;
  * ordem certa. Se um unico lote nao tiver quantidade suficiente, a
  * retirada e dividida entre lotes (uma linha de movimentacao por
  * lote/posicao), sempre comecando pelo que vence primeiro.
+ *
+ * Lotes vencidos ficam de fora da retirada normal; so saem com o
+ * motivo VENCIMENTO (descarte), que por sua vez so pega lote vencido.
  */
 @Service
 public class RetiradaService {
+
+    static final String MOTIVO_VENCIMENTO = "VENCIMENTO";
+    // Pedacos fixos de SQL (nao vem do usuario, entao nao ha risco de SQL injection).
+    private static final String SO_VENCIDOS = "AND validade < CURRENT_DATE";
+    private static final String SO_DENTRO_DA_VALIDADE = "AND (validade IS NULL OR validade >= CURRENT_DATE)";
 
     private final MovimentacaoRepository movimentacaoRepository;
     private final JdbcTemplate jdbcTemplate;
@@ -40,8 +49,16 @@ public class RetiradaService {
             throw new IllegalArgumentException("Só é possível retirar peça NOVA ou USADA.");
         }
 
+        // Lote vencido nao vai para maquina. Ele so sai com o motivo
+        // VENCIMENTO (descarte) -- e esse motivo, ao contrario, so pega
+        // lote vencido. "Vencido" = validade antes de hoje, igual a
+        // faixa VENCIDO da view v_vencimentos. Sem validade nunca vence.
+        boolean descarteDeVencido = MOTIVO_VENCIMENTO.equals(motivo);
+        String filtroValidade = descarteDeVencido ? SO_VENCIDOS : SO_DENTRO_DA_VALIDADE;
+
         List<LinhaPeps> linhas = jdbcTemplate.query(
-                "SELECT lote_id, posicao_id, saldo FROM v_peps WHERE peca_id = ? AND condicao = ? ORDER BY ordem",
+                "SELECT lote_id, posicao_id, saldo FROM v_peps WHERE peca_id = ? AND condicao = ? "
+                        + filtroValidade + " ORDER BY ordem",
                 (rs, rowNum) -> new LinhaPeps(rs.getLong("lote_id"), rs.getLong("posicao_id"),
                         rs.getBigDecimal("saldo")),
                 pecaId, condicao);
@@ -60,13 +77,32 @@ public class RetiradaService {
             restante = restante.subtract(retirarDesteLote);
         }
 
+        // Lancar a excecao desfaz (rollback) as linhas ja gravadas acima,
+        // porque o metodo e @Transactional: ou sai tudo, ou nada.
         if (restante.signum() > 0) {
-            throw new SaldoInsuficienteException(
-                    "Saldo insuficiente: faltam " + restante + " (disponível somando todos os lotes: "
-                            + quantidade.subtract(restante) + ").");
+            String disponivel = FormatoQuantidade.de(quantidade.subtract(restante));
+            String faltam = FormatoQuantidade.de(restante);
+            if (descarteDeVencido) {
+                throw new SaldoInsuficienteException("Saldo vencido insuficiente: faltam " + faltam
+                        + " (vencido disponível: " + disponivel
+                        + "). Com o motivo VENCIMENTO só saem lotes vencidos.");
+            }
+            String mensagem = "Saldo insuficiente: faltam " + faltam + " (disponível dentro da validade: "
+                    + disponivel + ").";
+            if (temSaldoVencido(pecaId, condicao)) {
+                mensagem += " Há lote vencido desta peça: ele só sai com o motivo VENCIMENTO.";
+            }
+            throw new SaldoInsuficienteException(mensagem);
         }
 
         return criadas;
+    }
+
+    private boolean temSaldoVencido(Long pecaId, String condicao) {
+        Boolean existe = jdbcTemplate.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM v_peps WHERE peca_id = ? AND condicao = ? " + SO_VENCIDOS + ")",
+                Boolean.class, pecaId, condicao);
+        return Boolean.TRUE.equals(existe);
     }
 
     private record LinhaPeps(Long loteId, Long posicaoId, BigDecimal saldo) {

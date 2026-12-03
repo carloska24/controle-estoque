@@ -160,6 +160,70 @@ class RetiradaServiceTest {
                 .hasMessageContaining("NOVA ou USADA");
     }
 
+    // ---- Lote vencido: so sai com o motivo VENCIMENTO -------------------
+
+    private Movimentacao entrada(Peca peca, String quantidade, String lote, LocalDate validade) {
+        return entradaService.registrar(peca.getId(), posicaoDeTeste().getId(), "NOVA", new BigDecimal(quantidade),
+                lote, validade, null, usuarioDeTeste().getId());
+    }
+
+    private java.util.List<Movimentacao> retirar(Peca peca, String quantidade, String motivo) {
+        return retiradaService.registrar(peca.getId(), "NOVA", new BigDecimal(quantidade),
+                maquinaDeTeste().getId(), motivo, usuarioDeTeste().getId(), null);
+    }
+
+    @Test
+    void retiradaNormalPulaOLoteVencido() {
+        Peca peca = pecaDeTeste(usuarioDeTeste());
+        entrada(peca, "5", "VENCIDO", LocalDate.now().minusDays(2));
+        Movimentacao boa = entrada(peca, "5", "BOM", LocalDate.now().plusDays(30));
+
+        var saida = retirar(peca, "3", "CORRETIVA");
+
+        assertThat(saida).extracting(Movimentacao::getLoteId).containsOnly(boa.getLoteId());
+    }
+
+    @Test
+    void retiradaNormalComSoLoteVencidoEhBloqueadaEExplicaOMotivo() {
+        Peca peca = pecaDeTeste(usuarioDeTeste());
+        entrada(peca, "5", "VENCIDO", LocalDate.now().minusDays(1));
+
+        assertThatThrownBy(() -> retirar(peca, "1", "PREVENTIVA"))
+                .isInstanceOf(SaldoInsuficienteException.class)
+                .hasMessageContaining("motivo VENCIMENTO");
+    }
+
+    @Test
+    void motivoVencimentoSoPegaLoteVencido() {
+        Peca peca = pecaDeTeste(usuarioDeTeste());
+        Movimentacao vencida = entrada(peca, "5", "VENCIDO", LocalDate.now().minusDays(2));
+        entrada(peca, "5", "BOM", LocalDate.now().plusDays(30));
+
+        var saida = retirar(peca, "2", "VENCIMENTO");
+
+        assertThat(saida).extracting(Movimentacao::getLoteId).containsOnly(vencida.getLoteId());
+    }
+
+    @Test
+    void motivoVencimentoSemLoteVencidoEhBloqueado() {
+        Peca peca = pecaDeTeste(usuarioDeTeste());
+        entrada(peca, "5", "BOM", LocalDate.now().plusDays(30));
+
+        assertThatThrownBy(() -> retirar(peca, "1", "VENCIMENTO"))
+                .isInstanceOf(SaldoInsuficienteException.class)
+                .hasMessageContaining("só saem lotes vencidos");
+    }
+
+    @Test
+    void loteQueVenceHojeAindaPodeSerUsado() {
+        Peca peca = pecaDeTeste(usuarioDeTeste());
+        Movimentacao hoje = entrada(peca, "2", "HOJE", LocalDate.now());
+
+        var saida = retirar(peca, "1", "CORRETIVA");
+
+        assertThat(saida).extracting(Movimentacao::getLoteId).containsOnly(hoje.getLoteId());
+    }
+
     @Test
     void retiradaDePecaUsadaComAutorizacaoFunciona() {
         Usuario usuario = usuarioDeTeste();

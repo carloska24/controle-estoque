@@ -162,6 +162,25 @@ class PesquisaServiceTest {
     }
 
     @Test
+    void loteVencidoSaiDaSugestaoPepsEApareceSeparado() {
+        Usuario usuario = usuarioDeTeste();
+        Posicao posicao = posicaoDeTeste();
+        Peca peca = pecaService.cadastrar("Peca Peps Vencido JUnit", null, null, null, null, null, true, null,
+                null, null, null, usuario.getId());
+        LocalDate venceu = LocalDate.now().minusDays(3);
+        LocalDate valida = LocalDate.now().plusDays(40);
+        entradaService.registrar(peca.getId(), posicao.getId(), "NOVA", new BigDecimal("2"), "V", venceu, null,
+                usuario.getId());
+        entradaService.registrar(peca.getId(), posicao.getId(), "NOVA", new BigDecimal("3"), "OK", valida, null,
+                usuario.getId());
+
+        assertThat(pesquisaService.sugestoesPeps(peca.getId())).extracting(SugestaoPeps::validade)
+                .containsExactly(valida);
+        assertThat(pesquisaService.lotesVencidos(peca.getId())).extracting(SugestaoPeps::validade)
+                .containsExactly(venceu);
+    }
+
+    @Test
     void buscaPorNomeEncontraAPeca() {
         Usuario usuario = usuarioDeTeste();
         String nome = "Resistor Pesquisa Nome JUnit";
