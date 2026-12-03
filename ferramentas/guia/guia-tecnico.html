@@ -61,13 +61,22 @@
 <h2 class="quebra">3. Antes de instalar</h2>
 <p>O sistema precisa de dois programas gratuitos. Instale os dois <b>antes</b> de rodar o <span class="arq">1_INSTALAR.bat</span>. Se o computador já tiver algum deles, confira a versão.</p>
 
+<div class="caixa dica"><b class="t">Caminho rápido: instalar por comando (winget)</b>O Windows 10/11 traz o <b>winget</b>. Abra o <b>PowerShell como administrador</b> (botão direito no menu Iniciar &gt; <i>Windows PowerShell (Administrador)</i>) e rode, um de cada vez:<br>
+<code>winget install --id EclipseAdoptium.Temurin.21.JDK -e</code><br>
+<code>winget install --id PostgreSQL.PostgreSQL.18 -e</code><br>
+Para conferir depois: <code>java -version</code> (deve mostrar 21) e <code>Get-Service postgresql*</code> (deve mostrar <i>Running</i>). Se o winget não existir ou der erro, use o passo a passo manual abaixo. Feche e abra o PowerShell antes de conferir.</div>
+
 <h3>3.1 Java 21</h3>
+<p><b>Por comando:</b> <code>winget install --id EclipseAdoptium.Temurin.21.JDK -e</code></p>
+<p><b>Ou manualmente:</b></p>
 <ol>
 <li>Acesse <b>adoptium.net</b> e escolha <b>Temurin 21 (LTS)</b> para Windows (arquivo <code>.msi</code>).</li>
 <li>Instale com as opções padrão. Ele será instalado em <i>Arquivos de Programas</i>, o que é o correto.</li>
 </ol>
 
 <h3>3.2 PostgreSQL 18 (banco de dados)</h3>
+<p><b>Por comando:</b> <code>winget install --id PostgreSQL.PostgreSQL.18 -e</code>. Abre o assistente de instalação, que pede a senha do "postgres" (veja o item 3 abaixo).</p>
+<p><b>Ou manualmente:</b></p>
 <ol>
 <li>Acesse <b>postgresql.org/download/windows</b> e baixe o instalador do <b>PostgreSQL 18</b>.</li>
 <li>Instale com as opções padrão e mantenha a porta <b>5432</b>.</li>
@@ -89,7 +98,7 @@
 <div class="passo"><p><span class="num">5</span>Aguarde. No final aparece <b>"INSTALAÇÃO CONCLUÍDA COM SUCESSO"</b> e os endereços do sistema. Se aparecer um erro em vermelho, leia a mensagem: ela diz o que fazer. Nada é apagado, então pode rodar o instalador de novo.</p></div>
 <div class="caixa dica"><b class="t">Instalar de novo é seguro</b>Rodar o <span class="arq">1_INSTALAR.bat</span> outra vez não apaga o banco, as fotos nem os usuários.</div>
 
-<h2 class="quebra">5. Liberar a rede e ligar sozinho</h2>
+<h2>5. Liberar a rede e ligar sozinho</h2>
 <p>Dê dois cliques em <span class="arq">5_REDE_E_AUTOSTART.bat</span> (clique em <b>Sim</b> no aviso do Windows). Ele faz três coisas, uma única vez:</p>
 <ol>
 <li><b>Libera a porta no firewall</b> do Windows, só para redes privadas (a porta padrão é a <b>38080</b>).</li>
