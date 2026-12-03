@@ -1,12 +1,16 @@
 package br.com.cadservice.estoque.movimentacao;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.is;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.cadservice.estoque.peca.Peca;
 import br.com.cadservice.estoque.peca.PecaService;
+import br.com.cadservice.estoque.pesquisa.PecaResultado;
 import br.com.cadservice.estoque.posicao.Posicao;
 import br.com.cadservice.estoque.posicao.PosicaoRepository;
 import br.com.cadservice.estoque.usuario.Perfil;
@@ -79,6 +83,44 @@ class EntradaControllerTest {
     @WithMockUser(roles = "ADMIN")
     void adminConsegueAcessarFormularioDeEntrada() throws Exception {
         mockMvc.perform(get("/entradas")).andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(roles = "OPERADOR")
+    void codigoLidoSelecionaAPecaNaEntrada() throws Exception {
+        String codigoBarras = "ENT-" + System.nanoTime();
+        Peca peca = pecaService.cadastrar("Peca Leitor Entrada JUnit", codigoBarras, null, null, null, null, false,
+                null, null, null, null, usuarioDeTeste().getId());
+
+        mockMvc.perform(get("/entradas").param("codigo", codigoBarras))
+                .andExpect(status().isOk())
+                .andExpect(result -> {
+                    var selecionada = (PecaResultado) result.getModelAndView().getModel().get("selecionada");
+                    assertThat(selecionada.pecaId()).isEqualTo(peca.getId());
+                });
+    }
+
+    @Test
+    @WithMockUser(roles = "OPERADOR")
+    void nomeComVariasPecasMostraListaParaEscolher() throws Exception {
+        String marca = "Zzentrada" + System.nanoTime();
+        for (int i = 0; i < 2; i++) {
+            pecaService.cadastrar("Peca " + marca + " " + i, null, null, null, null, null, false, null, null,
+                    null, null, usuarioDeTeste().getId());
+        }
+
+        mockMvc.perform(get("/entradas").param("codigo", marca))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("opcoes"))
+                .andExpect(model().attribute("selecionada", is((Object) null)));
+    }
+
+    @Test
+    @WithMockUser(roles = "OPERADOR")
+    void codigoInexistenteMostraMensagemNaEntrada() throws Exception {
+        mockMvc.perform(get("/entradas").param("codigo", "nao-existe-" + System.nanoTime()))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("erro"));
     }
 
     @Test
