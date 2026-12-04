@@ -67,33 +67,32 @@
           Nenhuma peça abaixo do ponto de pedido.
         </p>
 
-        <div th:if="${!reposicao.isEmpty()}" class="mt-3 max-h-96 overflow-y-auto -mx-1 px-1">
-          <table class="w-full text-sm">
-            <thead class="text-xs text-slate-400 sticky top-0 bg-white">
-              <tr>
-                <th class="text-left font-medium py-2">Peça</th>
-                <th class="text-right font-medium py-2">Saldo</th>
-                <th class="text-right font-medium py-2">Ponto</th>
-                <th class="text-right font-medium py-2">Comprar</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <tr th:each="r : ${reposicao}">
-                <td class="py-2 pr-2">
-                  <a th:href="@{/entradas(pecaId=${r.pecaId})}" class="font-medium text-slate-700 hover:text-indigo-600"
-                     th:text="${r.nome}">Nome</a>
-                  <span class="block text-xs text-slate-400 font-mono" th:text="${r.codigoInterno}">P-00001</span>
-                </td>
-                <td class="py-2 text-right font-semibold"
-                    th:classappend="${r.saldoDisponivel.signum() == 0} ? 'text-rose-600' : 'text-amber-600'"
-                    th:text="${@qtd.formatar(r.saldoDisponivel)}">0</td>
-                <td class="py-2 text-right text-slate-500" th:text="${@qtd.formatar(r.pontoPedido)}">5</td>
-                <td class="py-2 text-right text-slate-700"
-                    th:text="${r.qtdSugerida != null} ? ${@qtd.formatar(r.qtdSugerida)} + ' ' + ${r.unidade} : '—'">10 UN</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <!-- Lista em vez de tabela: com 4 colunas o nome da peca ficava espremido no celular e no
+             cartao estreito do PC. Aqui o nome usa a largura toda e os numeros vao embaixo, com rotulo. -->
+        <ul th:if="${!reposicao.isEmpty()}" class="mt-3 max-h-96 overflow-y-auto pr-2 divide-y divide-slate-100">
+          <li th:each="r : ${reposicao}" class="py-3">
+            <a th:href="@{/entradas(pecaId=${r.pecaId})}"
+               class="block font-medium text-slate-700 hover:text-indigo-600 break-words" th:text="${r.nome}">Nome</a>
+            <span class="block text-xs text-slate-400 font-codigo"
+                  th:text="${r.codigoInterno} + (${r.partNumber != null} ? ' · ' + ${r.partNumber} : '')">P-00001</span>
+            <dl class="mt-1.5 grid grid-cols-3 gap-2 text-sm">
+              <div>
+                <dt class="text-xs text-slate-400">Saldo</dt>
+                <dd class="font-semibold" th:classappend="${r.saldoDisponivel.signum() == 0} ? 'text-rose-600' : 'text-amber-600'"
+                    th:text="${@qtd.formatar(r.saldoDisponivel)}">0</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-slate-400">Ponto de pedido</dt>
+                <dd class="text-slate-600" th:text="${@qtd.formatar(r.pontoPedido)}">5</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-slate-400">Comprar</dt>
+                <dd class="text-slate-700"
+                    th:text="${r.qtdSugerida != null} ? ${@qtd.formatar(r.qtdSugerida)} + ' ' + ${r.unidade} : '—'">10 UN</dd>
+              </div>
+            </dl>
+          </li>
+        </ul>
       </div>
 
       <!-- Validade: vencidos e lotes que vencem em ate 30 dias -->
@@ -130,9 +129,10 @@
         </p>
 
         <ul th:if="${!vencimentos.isEmpty()}" class="mt-3 max-h-80 overflow-y-auto divide-y divide-slate-100 -mx-1 px-1">
-          <li th:each="v : ${vencimentos}" class="py-2 flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <p class="font-medium text-slate-700 truncate" th:text="${v.nome}">Nome</p>
+          <li th:each="v : ${vencimentos}" class="py-2 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+            <!-- basis-48: se o nome nao couber ao lado da etiqueta de prazo, a etiqueta desce em vez de espremer o nome -->
+            <div class="min-w-0 flex-1 basis-48">
+              <p class="font-medium text-slate-700 break-words" th:text="${v.nome}">Nome</p>
               <p class="text-xs text-slate-400">
                 <span th:text="${v.numeroLote != null} ? 'Lote ' + ${v.numeroLote} : 'Sem nº de lote'">Lote</span>
                 · <span th:text="${#temporals.format(v.validade, 'dd/MM/yyyy')}">01/01/2027</span>
@@ -166,12 +166,12 @@
                 th:classappend="${m.diminuiSaldo()} ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'"
                 th:text="${m.diminuiSaldo()} ? '↓' : '↑'">↑</span>
           <div class="min-w-0 flex-1">
-            <p class="text-sm text-slate-700 truncate">
+            <p class="text-sm text-slate-700 break-words">
               <span class="font-semibold" th:text="${m.tipoDescricao()}">Entrada</span>
               · <span th:text="${@qtd.formatar(m.quantidade)} + ' ' + ${m.unidade}">5 UN</span>
               · <span th:text="${m.pecaNome}">Peça</span>
             </p>
-            <p class="text-xs text-slate-400 truncate">
+            <p class="text-xs text-slate-400 break-words">
               <span th:text="${m.usuarioNome}">Usuário</span>
               · <span class="font-mono" th:text="${m.posicao}">A-02-C</span>
               · <span th:text="${m.condicao}">NOVA</span>

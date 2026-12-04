@@ -31,7 +31,7 @@
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
       <form th:action="@{/entradas}" method="get" class="flex gap-2">
         <input type="text" name="codigo" th:value="${codigo}" th:attr="autofocus=${selecionada == null} ? 'autofocus' : null"
-               placeholder="Leia o código ou digite o nome da peça..."
+               placeholder="Leia o código ou digite o nome"
                autocomplete="off"
                class="flex-1 min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-400" />
         <button type="submit"
