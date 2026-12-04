@@ -135,7 +135,7 @@ Para conferir depois: <code>java -version</code> (deve mostrar 21) e <code>Get-S
 <tr><td>Desligar o sistema</td><td><span class="arq">3_PARAR.bat</span> (os dados continuam guardados)</td></tr>
 <tr><td>Saber o endereço</td><td><span class="arq">4_ENDERECO.bat</span></td></tr>
 <tr><td>Fazer um backup agora</td><td><span class="arq">6_BACKUP.bat</span>. Os arquivos ficam em <code>dados\backup</code></td></tr>
-<tr><td>Instalar versão nova</td><td>Copie para a pasta <code>atualizacao</code> o que recebeu: o arquivo <code>estoque.jar</code> (sistema novo) e/ou a pasta <code>instalador</code> (scripts novos). Rode o <span class="arq">7_ATUALIZAR.bat</span>. Ele confere os arquivos, faz backup antes e <b>volta sozinho</b> para a versão anterior se a nova não ligar. Se vierem scripts de rede novos, rode o <span class="arq">5_REDE_E_AUTOSTART.bat</span> de novo depois</td></tr>
+<tr><td>Instalar versão nova</td><td>Copie para a pasta <code>atualizacao</code> o que recebeu: o arquivo <code>estoque.jar</code> (sistema novo) e/ou a pasta <code>instalador</code> (scripts novos). Rode o <span class="arq">7_ATUALIZAR.bat</span>. <b>Se este PC ainda tem o pacote antigo, veja a seção 9 (a primeira atualização tem um passo manual).</b> Ele confere os arquivos, faz backup antes e <b>volta sozinho</b> para a versão anterior se a nova não ligar. Se vierem scripts de rede novos, rode o <span class="arq">5_REDE_E_AUTOSTART.bat</span> de novo depois</td></tr>
 <tr><td>Voltar para um backup</td><td><span class="arq">8_RESTAURAR.bat</span>: escolha o backup e digite SIM. Os dados registrados depois dele são perdidos (um backup de segurança do estado atual é feito antes)</td></tr>
 </table>
 
@@ -146,7 +146,36 @@ Para conferir depois: <code>java -version</code> (deve mostrar 21) e <code>Get-S
 </ul>
 <div class="caixa perigo"><b class="t">Backup só neste PC não basta</b>Se o disco do computador falhar, os backups se perdem junto. Peça à TI uma pasta de rede ou use um pendrive/disco externo. Depois abra o arquivo <code>config\estoque.env</code> no Bloco de Notas e acrescente uma linha, por exemplo:<br><code>ESTOQUE_BACKUP_EXTRA=E:\BackupEstoque</code><br>A partir daí, cada backup também é copiado para lá. Não compartilhe o <code>estoque.env</code>: ele contém a senha do banco.</div>
 
-<h2>9. Problemas comuns</h2>
+<h2 class="quebra">9. Já tenho o pacote antigo instalado: como atualizar</h2>
+<p>Use esta seção se este PC <b>já tem o sistema funcionando</b> (instalado com um pacote anterior) e você recebeu o pacote novo. <b>Não precisa reinstalar e nada é apagado</b>: as pastas <code>dados\</code> (fotos e backups) e <code>config\</code> (senha do banco) não são tocadas.</p>
+<div class="caixa aviso"><b class="t">Por que esta vez é diferente</b>O atualizador do pacote antigo só troca o <code>estoque.jar</code> e não leva scripts. Por isso, <b>só desta vez</b>, a pasta <code>instalador</code> é copiada à mão. Nas próximas atualizações o <span class="arq">7_ATUALIZAR.bat</span> faz tudo sozinho.</div>
+
+<div class="passo"><h3><span class="num">1</span>Extrair o ZIP novo em outra pasta</h3>
+<p>Extraia o ZIP novo numa pasta temporária (por exemplo, <code>Área de Trabalho\EstoqueNovo</code>). <b>Nunca</b> extraia por cima da pasta onde o sistema está instalado. Daqui em diante, essa pasta onde o sistema funciona é chamada de <b>pasta instalada</b> (a que tem <code>config\</code>, <code>dados\</code> e <code>app\</code>).</p></div>
+
+<div class="passo"><h3><span class="num">2</span>Fazer um backup</h3>
+<p>Na <b>pasta instalada</b>, dê duplo clique em <span class="arq">6_BACKUP.bat</span> e espere a mensagem de sucesso. A versão nova pode ajustar a estrutura do banco ao ligar (sem apagar nada), por isso este backup é importante.</p></div>
+
+<div class="passo"><h3><span class="num">3</span>Copiar a pasta <code>instalador</code> nova</h3>
+<p>Copie a pasta <code>instalador</code> de <code>EstoqueNovo\EstoqueSMT\</code> e cole <b>dentro da pasta instalada</b>, escolhendo <b>Substituir os arquivos no destino</b>. Copie só essa pasta (não copie <code>config</code>, <code>dados</code> nem <code>app</code>).</p></div>
+
+<div class="passo"><h3><span class="num">4</span>Instalar o sistema novo</h3>
+<p>Copie <code>EstoqueNovo\EstoqueSMT\app\estoque.jar</code> para a pasta <code>atualizacao</code> da <b>pasta instalada</b> e dê duplo clique em <span class="arq">7_ATUALIZAR.bat</span>. Ele faz backup, desliga o sistema, troca a versão, liga de novo e confere se respondeu. Se a versão nova não ligar, <b>volta sozinho</b> para a anterior e avisa na tela (nesse caso, anote a mensagem e peça ajuda).</p></div>
+
+<div class="passo"><h3><span class="num">5</span>Refazer a rede e o início automático</h3>
+<p>Clique com o botão direito em <span class="arq">5_REDE_E_AUTOSTART.bat</span> e escolha <b>Executar como administrador</b>. Devem aparecer três blocos com <code>[OK]</code> (firewall, início com o Windows e backup diário).</p></div>
+
+<div class="passo"><h3><span class="num">6</span>Conferir</h3>
+<ul>
+<li><span class="arq">4_ENDERECO.bat</span> mostra os endereços da rede e o QR code.</li>
+<li>No navegador, a aba se chama <b>Controle de estoque de peças - Manutenção SMT</b> e há um menu lateral.</li>
+<li>O círculo com as iniciais (canto superior direito) abre <b>Meu perfil</b>.</li>
+<li>Na tela <b>Peças</b> há os botões <b>Editar</b> e <b>Excluir</b>.</li>
+</ul></div>
+
+<div class="caixa dica"><b class="t">Java (recomendado)</b>Se o Java usado estiver dentro de <code>C:\Users\...\.jdks</code>, o início automático (que roda como SYSTEM) pode não achá-lo. Instale o Java 21 com <code>winget install EclipseAdoptium.Temurin.21.JDK</code>, abra <code>config\estoque.env</code> no Bloco de Notas e troque <b>só</b> a linha <code>ESTOQUE_JAVA=...</code> pelo caminho do novo <code>java.exe</code> (em <code>C:\Program Files\Eclipse Adoptium\...\bin</code>). Salve e rode <span class="arq">3_PARAR.bat</span> e depois <span class="arq">2_INICIAR.bat</span>. Esse arquivo guarda a senha do banco: não o envie a ninguém.</div>
+
+<h2>10. Problemas comuns</h2>
 <table>
 <tr><th style="width:30%">Problema</th><th>O que fazer</th></tr>
 <tr><td>O celular ou outro PC não abre o endereço</td><td>1) Confira se o sistema está ligado (<span class="arq">4_ENDERECO.bat</span> mostra). 2) Confira se o aparelho está no <b>mesmo Wi-Fi</b>. 3) Rode o <span class="arq">5_REDE_E_AUTOSTART.bat</span> e veja se o aviso de "rede pública" aparece. 4) O IP pode ter mudado: veja o endereço atual no <span class="arq">4_ENDERECO.bat</span> e peça à TI um IP fixo.</td></tr>
@@ -159,7 +188,7 @@ Para conferir depois: <code>java -version</code> (deve mostrar 21) e <code>Get-S
 <tr><td>Troquei de PC ou o PC quebrou</td><td>Instale o sistema no PC novo (passos 3 a 5), copie um backup para a pasta <code>dados\backup</code> do PC novo e use o <span class="arq">8_RESTAURAR.bat</span>.</td></tr>
 </table>
 
-<h2>10. Cuidados de segurança</h2>
+<h2>11. Cuidados de segurança</h2>
 <ul>
 <li>O sistema só deve ser usado <b>dentro da rede da empresa</b>. Não o exponha à internet.</li>
 <li>Cada pessoa usa o <b>seu próprio</b> login. Isso é o que registra quem retirou cada peça.</li>
@@ -167,7 +196,7 @@ Para conferir depois: <code>java -version</code> (deve mostrar 21) e <code>Get-S
 <li>Peças com condição <b>Usada</b> só saem com a autorização do administrador, e isso fica registrado.</li>
 </ul>
 
-<h2>11. Contatos</h2>
+<h2>12. Contatos</h2>
 <table>
 <tr><td style="width:30%"><b>Proprietário do sistema</b></td><td>Wesley Pontes</td></tr>
 <tr><td><b>Desenvolvimento</b></td><td>Carlos Alexandre, Cientista de Dados (CADSERVICE, Campinas)</td></tr>
