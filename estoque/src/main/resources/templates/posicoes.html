@@ -17,13 +17,13 @@
          th:text="${erro}">Erro</p>
       <form th:action="@{/posicoes}" method="post" class="flex flex-col lg:flex-row gap-3">
         <input type="text" name="armario" placeholder="Armário (ex.: A)" required
-               class="flex-1 rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+               class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
         <input type="text" name="prateleira" placeholder="Prateleira (ex.: 02)" required
-               class="flex-1 rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+               class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
         <input type="text" name="gaveta" placeholder="Gaveta (ex.: C)" required
-               class="flex-1 rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+               class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
         <button type="submit"
-                class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold px-5 py-3 rounded-lg hover:brightness-110">
+                class="shrink-0 bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold px-5 py-3 rounded-lg hover:brightness-110">
           Adicionar
         </button>
       </form>
