@@ -29,9 +29,10 @@ public class ReposicaoController {
     @GetMapping("/reposicao.csv")
     public ResponseEntity<byte[]> exportarCsv() {
         StringBuilder csv = new StringBuilder("﻿");
-        csv.append("Código interno;Peça;Unidade;Saldo disponível;Ponto de pedido;Quantidade sugerida\r\n");
+        csv.append("Código interno;Part number;Peça;Unidade;Saldo disponível;Ponto de pedido;Quantidade sugerida\r\n");
         for (ItemReposicao item : alertaService.reposicao()) {
             csv.append(texto(item.codigoInterno())).append(';')
+                    .append(texto(item.partNumber())).append(';')
                     .append(texto(item.nome())).append(';')
                     .append(texto(item.unidade())).append(';')
                     .append(numero(item.saldoDisponivel())).append(';')

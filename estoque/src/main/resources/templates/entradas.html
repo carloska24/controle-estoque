@@ -20,6 +20,12 @@
     <p th:if="${erro}" class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
        th:text="${erro}">Erro</p>
 
+    <a th:if="${codigoNaoEncontrado}" sec:authorize="hasRole('ADMIN')"
+       th:href="@{/pecas(codigoBarras=${codigoNaoEncontrado})}"
+       class="inline-flex items-center justify-center h-12 px-5 rounded-lg bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold hover:brightness-110">
+      Cadastrar peça com este código
+    </a>
+
     <!-- Passo 1: ler ou digitar o codigo. GET com um unico campo de texto:
          o leitor USB (digita e manda Enter) envia o formulario sozinho. -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">

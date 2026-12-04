@@ -1,12 +1,18 @@
 package br.com.cadservice.estoque.peca;
 
+import br.com.cadservice.estoque.fabricante.Fabricante;
 import br.com.cadservice.estoque.fabricante.FabricanteRepository;
 import br.com.cadservice.estoque.foto.FotoService;
+import br.com.cadservice.estoque.fornecedor.Fornecedor;
 import br.com.cadservice.estoque.fornecedor.FornecedorRepository;
+import br.com.cadservice.estoque.maquina.Maquina;
 import br.com.cadservice.estoque.maquina.MaquinaRepository;
 import br.com.cadservice.estoque.seguranca.UsuarioDetails;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -46,8 +52,13 @@ public class PecaController {
 
     @GetMapping("/pecas")
     public String listar(@RequestParam(required = false) String q,
-            @RequestParam(defaultValue = "1") int pagina, Model model) {
+            @RequestParam(defaultValue = "1") int pagina,
+            @RequestParam(required = false) String codigoBarras, Model model) {
         carregarLista(model, q, pagina);
+        // Vindo de "Cadastrar peca com este codigo" (codigo lido que nao existia): o campo ja vem preenchido.
+        if (codigoBarras != null && !codigoBarras.isBlank() && codigoBarras.trim().length() <= 60) {
+            model.addAttribute("codigoBarrasInicial", codigoBarras.trim());
+        }
         adicionarListasDoFormulario(model);
         return "pecas";
     }
@@ -76,7 +87,6 @@ public class PecaController {
     public String criar(@RequestParam String nome,
             @RequestParam(required = false) String codigoBarras,
             @RequestParam(required = false) String partNumber,
-            @RequestParam(required = false) String descricao,
             @RequestParam(required = false) String unidade,
             @RequestParam(required = false) Long fabricanteId,
             @RequestParam(required = false, defaultValue = "false") boolean controlaValidade,
@@ -88,7 +98,7 @@ public class PecaController {
             @AuthenticationPrincipal UsuarioDetails principal,
             Model model, RedirectAttributes redirect) {
         try {
-            Peca criada = pecaService.cadastrar(nome, codigoBarras, partNumber, descricao, unidade, fabricanteId,
+            Peca criada = pecaService.cadastrar(nome, codigoBarras, partNumber, null, unidade, fabricanteId,
                     controlaValidade, pontoPedido, qtdSugerida, fornecedorIds, maquinaIds,
                     principal.getUsuario().getId());
 
@@ -145,6 +155,123 @@ public class PecaController {
         model.addAttribute("fabricantesPorId", fabricanteRepository.findAll().stream()
                 .collect(Collectors.toMap(f -> f.getId(), Function.identity())));
         return "etiquetas";
+    }
+
+    // ------------------------------------------------------------------
+    // Editar, excluir (ou desativar) e reativar -- so ADMIN (ver SecurityConfig: /pecas/**)
+    // ------------------------------------------------------------------
+
+    @GetMapping("/pecas/{id}/editar")
+    public String editar(@PathVariable Long id, Model model, RedirectAttributes redirect) {
+        Peca peca = pecaRepository.findById(id).orElse(null);
+        if (peca == null) {
+            redirect.addFlashAttribute("avisoErro", "Peça não encontrada.");
+            return "redirect:/pecas";
+        }
+        prepararEdicao(model, peca);
+        return "peca-editar";
+    }
+
+    @PostMapping("/pecas/{id}/editar")
+    public String salvarEdicao(@PathVariable Long id, @RequestParam String nome,
+            @RequestParam(required = false) String codigoBarras,
+            @RequestParam(required = false) String partNumber,
+            @RequestParam(required = false) String unidade,
+            @RequestParam(required = false) Long fabricanteId,
+            @RequestParam(required = false, defaultValue = "false") boolean controlaValidade,
+            @RequestParam(required = false) BigDecimal pontoPedido,
+            @RequestParam(required = false) BigDecimal qtdSugerida,
+            @RequestParam(required = false) List<Long> fornecedorIds,
+            @RequestParam(required = false) List<Long> maquinaIds,
+            @AuthenticationPrincipal UsuarioDetails principal, Model model, RedirectAttributes redirect) {
+        try {
+            Peca salva = pecaService.atualizar(id, nome, codigoBarras, partNumber, unidade, fabricanteId,
+                    controlaValidade, pontoPedido, qtdSugerida, fornecedorIds, maquinaIds,
+                    principal.getUsuario().getId());
+            redirect.addFlashAttribute("avisoOk", "Peça " + salva.getCodigoInterno() + " atualizada.");
+            return "redirect:/pecas";
+        } catch (IllegalArgumentException e) {
+            return erroNaEdicao(id, e.getMessage(), model, redirect);
+        } catch (DataIntegrityViolationException e) {
+            return erroNaEdicao(id, "Não foi possível salvar: confira o código de barras (já pode estar em uso).",
+                    model, redirect);
+        }
+    }
+
+    @PostMapping("/pecas/{id}/excluir")
+    public String excluir(@PathVariable Long id, @AuthenticationPrincipal UsuarioDetails principal,
+            RedirectAttributes redirect) {
+        try {
+            PecaService.ResultadoExclusao resultado = pecaService.excluir(id, principal.getUsuario().getId());
+            redirect.addFlashAttribute("avisoOk", resultado == PecaService.ResultadoExclusao.EXCLUIDA
+                    ? "Peça excluída."
+                    : "A peça tem histórico, por isso foi apenas desativada (o histórico continua guardado). "
+                            + "Dá para reativar quando quiser.");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            redirect.addFlashAttribute("avisoErro", e.getMessage());
+        }
+        return "redirect:/pecas";
+    }
+
+    @PostMapping("/pecas/{id}/reativar")
+    public String reativar(@PathVariable Long id, @AuthenticationPrincipal UsuarioDetails principal,
+            RedirectAttributes redirect) {
+        try {
+            Peca peca = pecaService.reativar(id, principal.getUsuario().getId());
+            redirect.addFlashAttribute("avisoOk", "Peça " + peca.getCodigoInterno() + " reativada.");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("avisoErro", e.getMessage());
+        }
+        return "redirect:/pecas";
+    }
+
+    private String erroNaEdicao(Long id, String mensagem, Model model, RedirectAttributes redirect) {
+        Peca peca = pecaRepository.findById(id).orElse(null);
+        if (peca == null) {
+            redirect.addFlashAttribute("avisoErro", "Peça não encontrada.");
+            return "redirect:/pecas";
+        }
+        prepararEdicao(model, peca);
+        model.addAttribute("erro", mensagem);
+        return "peca-editar";
+    }
+
+    /**
+     * Dados da tela de edicao. Alem dos itens ativos, mostra os ja ligados a peca mesmo que tenham sido
+     * desativados depois: senao salvar a peca soltaria essas ligacoes sem ninguem perceber.
+     */
+    private void prepararEdicao(Model model, Peca peca) {
+        List<Long> fornecedoresLigados = pecaService.idsLigados("peca_fornecedor", "fornecedor_id", peca.getId());
+        List<Long> maquinasLigadas = pecaService.idsLigados("peca_maquina", "maquina_id", peca.getId());
+
+        List<Fabricante> fabricantes = new ArrayList<>(fabricanteRepository.findByAtivoTrueOrderByNomeAsc());
+        if (peca.getFabricanteId() != null && fabricantes.stream().noneMatch(f -> f.getId().equals(peca.getFabricanteId()))) {
+            fabricanteRepository.findById(peca.getFabricanteId()).ifPresent(fabricantes::add);
+        }
+        List<Fornecedor> fornecedores = new ArrayList<>(fornecedorRepository.findByAtivoTrueOrderByNomeAsc());
+        Set<Long> jaListados = new HashSet<>();
+        fornecedores.forEach(f -> jaListados.add(f.getId()));
+        fornecedorRepository.findAllById(fornecedoresLigados).forEach(f -> {
+            if (jaListados.add(f.getId())) {
+                fornecedores.add(f);
+            }
+        });
+        List<Maquina> maquinas = new ArrayList<>(maquinaRepository.findByAtivoTrueOrderByNomeAsc());
+        Set<Long> maquinasListadas = new HashSet<>();
+        maquinas.forEach(m -> maquinasListadas.add(m.getId()));
+        maquinaRepository.findAllById(maquinasLigadas).forEach(m -> {
+            if (maquinasListadas.add(m.getId())) {
+                maquinas.add(m);
+            }
+        });
+
+        model.addAttribute("peca", peca);
+        model.addAttribute("fabricantes", fabricantes);
+        model.addAttribute("fornecedores", fornecedores);
+        model.addAttribute("maquinas", maquinas);
+        model.addAttribute("fornecedoresLigados", new HashSet<>(fornecedoresLigados));
+        model.addAttribute("maquinasLigadas", new HashSet<>(maquinasLigadas));
+        model.addAttribute("temHistorico", pecaService.temHistorico(peca.getId()));
     }
 
     private void adicionarListasDoFormulario(Model model) {

@@ -103,6 +103,19 @@ public class PesquisaService {
         return executar(SELECT_BASE + "AND p.nome ILIKE ? ORDER BY p.nome LIMIT 10", List.of("%" + digitado + "%"));
     }
 
+    /**
+     * O texto lido/digitado parece um codigo de barras (e nao o nome de uma peca)? Sem espacos, de 4 a 60
+     * caracteres (o limite da coluna) e com pelo menos um numero. Usado so para oferecer o botao
+     * "Cadastrar peca com este codigo" quando nada foi encontrado.
+     */
+    public static boolean pareceCodigoDeBarras(String texto) {
+        if (texto == null) {
+            return false;
+        }
+        String t = texto.trim();
+        return t.length() >= 4 && t.length() <= 60 && t.matches("\\S+") && t.matches(".*\\d.*");
+    }
+
     public Optional<PecaResultado> buscarPorId(Long pecaId) {
         return executar(SELECT_BASE + "AND p.id = ?", List.of(pecaId)).stream().findFirst();
     }

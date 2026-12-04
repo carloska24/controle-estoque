@@ -46,6 +46,26 @@ public class Peca {
         this.criadoEm = Instant.now();
     }
 
+    /**
+     * Troca os dados editaveis da ficha. Nao mexe no codigo interno, na foto, em quem
+     * cadastrou nem na data de cadastro, e preserva a descricao antiga (que a tela nao mostra mais).
+     */
+    public void atualizarDados(String codigoBarras, String partNumber, String nome, String unidade,
+            Long fabricanteId, boolean controlaValidade, BigDecimal pontoPedido, BigDecimal qtdSugerida) {
+        this.codigoBarras = codigoBarras;
+        this.partNumber = partNumber;
+        this.nome = nome;
+        this.unidade = unidade;
+        this.fabricanteId = fabricanteId;
+        this.controlaValidade = controlaValidade;
+        this.pontoPedido = pontoPedido;
+        this.qtdSugerida = qtdSugerida;
+    }
+
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
+    }
+
     public Long getId() {
         return id;
     }

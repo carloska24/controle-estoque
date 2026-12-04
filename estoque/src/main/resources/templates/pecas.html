@@ -12,6 +12,13 @@
   <main class="max-w-4xl mx-auto p-4 sm:p-6">
     <h1 class="text-xl font-semibold text-slate-800 mb-4">Peças</h1>
 
+    <p th:if="${avisoOk}"
+       class="mb-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2"
+       th:text="${avisoOk}">Feito.</p>
+    <p th:if="${avisoErro}"
+       class="mb-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+       th:text="${avisoErro}">Aviso</p>
+
     <p th:if="${param.criada}"
        class="mb-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
       Peça cadastrada com o código <strong th:text="${param.criada}">P-00001</strong>.
@@ -34,29 +41,30 @@
          th:text="${erro}">Erro</p>
 
       <!-- multipart/form-data: necessario para enviar arquivo (a foto) junto com os campos -->
-      <form th:action="@{/pecas}" method="post" enctype="multipart/form-data"
+      <p th:if="${codigoBarrasInicial}"
+         class="mb-3 text-sm text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-lg px-3 py-2">
+        O código <strong class="font-codigo" th:text="${codigoBarrasInicial}">123</strong> já está preenchido.
+        Complete os dados da peça e clique em <strong>Cadastrar peça</strong>.
+      </p>
+
+      <!-- data-sem-enter: o Enter do leitor USB nao envia o formulario (ver script no fim da pagina) -->
+      <form th:action="@{/pecas}" method="post" enctype="multipart/form-data" data-sem-enter
             class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div class="sm:col-span-2">
           <label class="block text-xs font-medium text-slate-500 mb-1">Nome *</label>
-          <input type="text" name="nome" required
+          <input type="text" name="nome" required th:attr="autofocus=${codigoBarrasInicial != null} ? 'autofocus' : null"
                  class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
         </div>
 
         <div>
           <label class="block text-xs font-medium text-slate-500 mb-1">Código de barras</label>
-          <input type="text" name="codigoBarras"
-                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+          <input type="text" name="codigoBarras" th:value="${codigoBarrasInicial}"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-codigo focus:outline-none focus:ring-2 focus:ring-indigo-400" />
         </div>
         <div>
           <label class="block text-xs font-medium text-slate-500 mb-1">Part number</label>
           <input type="text" name="partNumber"
                  class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
-        </div>
-
-        <div class="sm:col-span-2">
-          <label class="block text-xs font-medium text-slate-500 mb-1">Descrição</label>
-          <textarea name="descricao" rows="2"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
         </div>
 
         <div>
@@ -154,7 +162,8 @@
 
     <!-- Lista -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 divide-y divide-slate-100">
-      <div th:each="p : ${pecas}" class="flex flex-wrap items-center gap-3 px-4 sm:px-5 py-3">
+      <div th:each="p : ${pecas}" class="flex flex-wrap items-center gap-3 px-4 sm:px-5 py-3"
+           th:classappend="${!p.ativo} ? 'bg-slate-50'">
         <input type="checkbox" name="ids" th:value="${p.id}" form="form-etiquetas"
                class="w-6 h-6 shrink-0" th:title="'Marcar ' + ${p.codigoInterno} + ' para etiqueta'"
                th:aria-label="'Marcar ' + ${p.codigoInterno} + ' para etiqueta'" />
@@ -167,12 +176,13 @@
              th:text="${#strings.substring(p.nome,0,1)}">A</div>
 
         <div class="min-w-0 flex-1">
-          <p class="font-medium text-slate-700 break-words" th:text="${p.nome}">Nome</p>
+          <p class="font-medium break-words" th:classappend="${p.ativo} ? 'text-slate-700' : 'text-slate-400'" th:text="${p.nome}">Nome</p>
           <p class="text-xs text-slate-400">
             <span class="font-mono" th:text="${p.codigoInterno}">P-00001</span>
             <span th:if="${p.fabricanteId != null and fabricantesPorId[p.fabricanteId] != null}"
                   th:text="' · ' + ${fabricantesPorId[p.fabricanteId].nome}"> · Fabricante</span>
             <span th:if="${p.controlaValidade}" class="text-amber-600"> · controla validade</span>
+            <span th:if="${!p.ativo}" class="font-semibold text-red-600"> · desativada</span>
           </p>
         </div>
 
@@ -190,6 +200,23 @@
           <form th:if="${p.fotoCaminho != null}" th:action="@{/pecas/{id}/foto/remover(id=${p.id})}" method="post">
             <button type="submit" class="inline-flex items-center h-11 px-3 rounded-lg border border-red-200 text-red-600 hover:bg-red-50">
               Remover foto
+            </button>
+          </form>
+
+          <a th:href="@{/pecas/{id}/editar(id=${p.id})}"
+             class="inline-flex items-center h-11 px-4 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700">Editar</a>
+          <form th:if="${p.ativo}" th:action="@{/pecas/{id}/excluir(id=${p.id})}" method="post"
+                th:data-nome="${p.nome}"
+                onsubmit="return confirm('Excluir a peça ' + this.dataset.nome + '?
+
+Se ela já tiver histórico de movimentações, será apenas desativada (o histórico continua guardado). Se nunca foi usada, será apagada de vez.')">
+            <button type="submit" class="inline-flex items-center h-11 px-3 rounded-lg border border-red-200 text-red-600 hover:bg-red-50">
+              Excluir
+            </button>
+          </form>
+          <form th:unless="${p.ativo}" th:action="@{/pecas/{id}/reativar(id=${p.id})}" method="post">
+            <button type="submit" class="inline-flex items-center h-11 px-3 rounded-lg border border-emerald-300 text-emerald-700 hover:bg-emerald-50">
+              Reativar
             </button>
           </form>
         </div>
@@ -215,5 +242,21 @@
       <span th:unless="${temProxima}"></span>
     </nav>
   </main>
+  <script>
+    // O leitor USB termina cada leitura com Enter. Nos formularios marcados com data-sem-enter o Enter
+    // NAO envia: so passa para o proximo campo. A peca so e gravada ao clicar no botao.
+    document.querySelectorAll('form[data-sem-enter]').forEach(function (form) {
+      form.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || e.target.tagName !== 'INPUT'
+            || ['submit', 'button', 'file'].indexOf(e.target.type) >= 0) { return; }
+        e.preventDefault();
+        var campos = Array.prototype.filter.call(form.elements, function (el) {
+          return !el.disabled && ['hidden', 'file', 'submit', 'button'].indexOf(el.type) < 0;
+        });
+        var i = campos.indexOf(e.target);
+        if (i >= 0 && i < campos.length - 1) { campos[i + 1].focus(); }
+      });
+    });
+  </script>
 </body>
 </html>

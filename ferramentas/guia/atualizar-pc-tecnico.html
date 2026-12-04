@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Atualizar o PC do técnico - Controle de estoque de peças - Manutenção SMT</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.2pt; line-height: 1.4; color: #1f2937; margin: 0; }
+  h2 { font-size: 14pt; color: #0f3d6e; border-bottom: 2px solid #0f3d6e; padding-bottom: 3px; margin: 20px 0 8px 0; page-break-after: avoid; }
+  p { margin: 5px 0; }
+  .capa { background: #0f3d6e; color: #fff; padding: 20px 22px; border-radius: 8px; margin-bottom: 12px; }
+  .capa h1 { font-size: 21pt; margin: 0 0 4px 0; }
+  .capa p { color: #dbeafe; margin: 2px 0; font-size: 10.5pt; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; page-break-inside: avoid; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #e8f0fa; color: #0f3d6e; }
+  code, .arq { font-family: Consolas, "Courier New", monospace; background: #f1f5f9; padding: 1px 5px; border-radius: 3px; font-size: 9.6pt; }
+  pre { font-family: Consolas, "Courier New", monospace; background: #f1f5f9; padding: 7px 10px; border-radius: 4px; font-size: 9.4pt; margin: 6px 0; white-space: pre-wrap; word-break: break-all; }
+  .caixa { border-left: 5px solid; padding: 7px 12px; margin: 10px 0; border-radius: 4px; page-break-inside: avoid; }
+  .dica { background: #ecfdf5; border-color: #059669; }
+  .aviso { background: #fffbeb; border-color: #d97706; }
+  .perigo { background: #fef2f2; border-color: #dc2626; }
+  .caixa b.t { display: block; margin-bottom: 2px; }
+  ul { margin: 4px 0 4px 22px; padding: 0; }
+  li { margin: 3px 0; }
+  .passo { page-break-inside: avoid; margin: 9px 0; }
+  .passo .cab { font-weight: bold; color: #0f3d6e; font-size: 11pt; margin-bottom: 2px; }
+  .num { display: inline-block; background: #0f3d6e; color: #fff; border-radius: 50%; width: 22px; height: 22px; text-align: center; line-height: 22px; font-size: 10pt; margin-right: 6px; }
+  .rodape { margin-top: 18px; font-size: 9pt; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="capa">
+  <h1>Atualizar o PC do técnico</h1>
+  <p><b>Controle de estoque de peças - Manutenção SMT</b></p>
+  <p>Passo a passo, uma única vez, para a instalação que já está rodando</p>
+</div>
+
+<h2>Por que este passo é manual</h2>
+<p>A instalação do técnico tem o atualizador <b>antigo</b>, que só sabe trocar o sistema (<code>estoque.jar</code>) e não leva scripts. Por isso, <b>desta vez</b>, a pasta <code>instalador\</code> é copiada à mão. Depois disso o <span class="arq">7_ATUALIZAR.bat</span> leva tudo sozinho, e este passo a passo não será mais necessário.</p>
+<div class="caixa dica"><b class="t">Seus dados ficam seguros</b>Nada aqui mexe nas pastas <code>dados\</code> (fotos e backups) e <code>config\</code> (senha do banco). Se a versão nova trouxer ajustes na estrutura do banco, o próprio sistema os aplica ao ligar, sem apagar nada. Por isso o backup do passo 2 (e o que o atualizador faz antes de trocar a versão) vale a pena.</div>
+
+<h2>O que você precisa</h2>
+<ul>
+  <li>O arquivo <code>EstoqueSMT-2026-12-03.zip</code> (versão nova do pacote), no PC do técnico (pendrive ou rede).</li>
+  <li>A pasta onde o sistema está <b>instalado</b>, a que tem <code>config\</code>, <code>dados\</code> e <code>app\</code>. Nos passos abaixo ela é chamada de <b>pasta instalada</b>.</li>
+</ul>
+
+<h2>Passo a passo</h2>
+
+<div class="passo">
+  <div class="cab"><span class="num">1</span>Extrair o ZIP novo numa pasta separada</div>
+  <p>Clique com o botão direito no ZIP, <b>Extrair tudo...</b>, e escolha uma pasta temporária, por exemplo <code>Área de Trabalho\EstoqueNovo</code>.</p>
+  <div class="caixa perigo"><b class="t">Não extraia dentro da pasta instalada</b>Extrair por cima poderia misturar arquivos. Use sempre uma pasta nova e vazia.</div>
+</div>
+
+<div class="passo">
+  <div class="cab"><span class="num">2</span>Fazer um backup agora</div>
+  <p>Na <b>pasta instalada</b>, dê duplo clique em <span class="arq">6_BACKUP.bat</span>. Espere aparecer a mensagem de sucesso.</p>
+</div>
+
+<div class="passo">
+  <div class="cab"><span class="num">3</span>Copiar a pasta <code>instalador</code> nova</div>
+  <p>Copie a pasta <code>instalador</code> de <code>EstoqueNovo\EstoqueSMT\</code> e cole <b>dentro da pasta instalada</b>. Quando o Windows perguntar, escolha <b>Substituir os arquivos no destino</b>.</p>
+  <p>Copie só essa pasta. Não copie <code>config</code>, <code>dados</code> nem <code>app</code>.</p>
+</div>
+
+<div class="passo">
+  <div class="cab"><span class="num">4</span>Instalar a versão nova do sistema</div>
+  <ul>
+    <li>Copie <code>EstoqueNovo\EstoqueSMT\app\estoque.jar</code> para dentro da pasta <code>atualizacao</code> da <b>pasta instalada</b>.</li>
+    <li>Dê duplo clique em <span class="arq">7_ATUALIZAR.bat</span> (agora já é o atualizador novo).</li>
+    <li>Espere terminar. Ele faz backup, desliga o sistema, troca a versão, liga de novo e confere se respondeu.</li>
+  </ul>
+  <div class="caixa dica"><b class="t">Se a versão nova não ligar</b>O atualizador volta sozinho para a versão anterior e avisa na tela. Nesse caso não continue: anote a mensagem e envie ao responsável pelo sistema.</div>
+</div>
+
+<div class="passo">
+  <div class="cab"><span class="num">5</span>Refazer o acesso pela rede e o início automático</div>
+  <p>Clique com o <b>botão direito</b> em <span class="arq">5_REDE_E_AUTOSTART.bat</span> e escolha <b>Executar como administrador</b>.</p>
+  <ul>
+    <li>Devem aparecer três blocos com <code>[OK]</code>: firewall, início com o Windows e backup diário.</li>
+    <li>As linhas <i>"Feito pelo netsh"</i> e <i>"Criada pelo schtasks"</i> são normais neste PC: significam que o plano B funcionou.</li>
+    <li>As tarefas que você criou à mão antes serão recriadas. Isso é esperado.</li>
+  </ul>
+  <p>Se aparecer um aviso sobre a rede estar <b>Pública</b> (ou que não deu para conferir), abra <b>Configurações &gt; Rede e Internet</b>, entre na rede da empresa e deixe o <b>Perfil de rede</b> como <b>Privada</b>. Só faça isso se for mesmo a rede da empresa; em caso de dúvida, pergunte à TI.</p>
+</div>
+
+<div class="passo">
+  <div class="cab"><span class="num">6</span>Trocar o Java (recomendado)</div>
+  <p>O sistema está usando o Java 25 que fica dentro de <code>C:\Users\...\.jdks</code>. Como o início automático roda como SYSTEM, ele pode não achar um Java dentro da pasta de um usuário. O ideal é usar o <b>Java 21</b> em Arquivos de Programas.</p>
+  <p>Num PowerShell comum, instale o Java 21:</p>
+  <pre>winget install EclipseAdoptium.Temurin.21.JDK</pre>
+  <p>Depois descubra o caminho dele:</p>
+  <pre>Get-ChildItem "C:\Program Files\Eclipse Adoptium\*\bin\java.exe"</pre>
+  <p>Abra <code>config\estoque.env</code> na <b>pasta instalada</b> com o Bloco de Notas e troque só a linha <code>ESTOQUE_JAVA=...</code> pelo caminho que apareceu. Salve, depois dê duplo clique em <span class="arq">3_PARAR.bat</span> e em seguida em <span class="arq">2_INICIAR.bat</span>.</p>
+  <div class="caixa aviso"><b class="t">Cuidado com o <code>estoque.env</code></b>Esse arquivo guarda a senha do banco. Mude apenas a linha do Java e não envie o arquivo a ninguém.</div>
+</div>
+
+<h2>Como saber se deu certo</h2>
+<table>
+<tr><th style="width:36%">Confira</th><th>O que deve aparecer</th></tr>
+<tr><td>Dê duplo clique em <span class="arq">4_ENDERECO.bat</span></td><td>Os endereços da rede (<code>http://192.168...:8080</code>) e o QR code, não só <code>localhost</code></td></tr>
+<tr><td>Abra o endereço no PC</td><td>Na aba do navegador: <b>Controle de estoque de peças - Manutenção SMT</b>. Entrando, há um menu lateral à esquerda</td></tr>
+<tr><td>Clique no círculo com as iniciais (canto superior direito)</td><td>Aparece <b>Meu perfil</b>, onde dá para mudar nome, login e senha</td></tr>
+<tr><td>Abra o endereço no celular (no Wi-Fi da empresa)</td><td>A tela de login carrega; depois do login há uma barra de botões embaixo</td></tr>
+<tr><td>Reinicie o PC e espere 2 minutos</td><td>O sistema volta sozinho, sem ninguém abrir nada</td></tr>
+</table>
+
+<h2>Se algo não funcionar</h2>
+<table>
+<tr><th style="width:36%">Problema</th><th>O que fazer</th></tr>
+<tr><td>O celular não abre o endereço</td><td>Confira o passo 5: rede como <b>Privada</b> e firewall liberado</td></tr>
+<tr><td>O atualizador avisa que voltou à versão anterior</td><td>Anote a mensagem e envie ao responsável. O sistema continua funcionando na versão antiga</td></tr>
+<tr><td>Depois do passo 6 o sistema não liga</td><td>Confira se o caminho em <code>ESTOQUE_JAVA</code> está certo (sem aspas e terminando em <code>java.exe</code>) e rode o <span class="arq">2_INICIAR.bat</span> de novo</td></tr>
+<tr><td>Quer desfazer tudo e voltar ao que estava</td><td>A pasta <code>app\anteriores\</code> guarda o <code>estoque.jar</code> e os scripts antigos. O <span class="arq">8_RESTAURAR.bat</span> volta os dados para um backup</td></tr>
+</table>
+
+<div class="rodape">Controle de estoque de peças - Manutenção SMT. Versão do pacote: 2026-12-03. Daqui em diante, para atualizar: coloque o <code>estoque.jar</code> e/ou a pasta <code>instalador</code> em <code>atualizacao\</code> e dê duplo clique em <span class="arq">7_ATUALIZAR.bat</span>.</div>
+
+</body>
+</html>

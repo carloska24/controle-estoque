@@ -51,6 +51,10 @@ public class RetiradaController {
                 selecionada = encontradas.get(0);
             } else if (encontradas.isEmpty()) {
                 model.addAttribute("erro", "Peça não encontrada para o código \"" + codigo.trim() + "\".");
+                if (PesquisaService.pareceCodigoDeBarras(codigo)) {
+                    // A tela oferece (so para ADMIN) abrir o cadastro com este codigo ja preenchido.
+                    model.addAttribute("codigoNaoEncontrado", codigo.trim());
+                }
             } else {
                 model.addAttribute("opcoes", encontradas);
             }

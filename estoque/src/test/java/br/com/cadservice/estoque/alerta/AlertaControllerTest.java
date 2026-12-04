@@ -82,7 +82,7 @@ class AlertaControllerTest {
     void exportaReposicaoEmCsvParaOExcel() throws Exception {
         // Nome com ";" de proposito: precisa vir entre aspas, senao quebraria a coluna.
         String nome = "Peca CSV; JUnit " + System.nanoTime();
-        pecaService.cadastrar(nome, null, null, null, null, null, false, new BigDecimal("2.5"),
+        pecaService.cadastrar(nome, null, "PN-CSV-1", null, null, null, false, new BigDecimal("2.5"),
                 new BigDecimal("10"), null, null, usuario().getId());
 
         var resposta = mockMvc.perform(get("/reposicao.csv"))
@@ -93,8 +93,8 @@ class AlertaControllerTest {
 
         assertThat(resposta.getContentType()).startsWith("text/csv");
         String csv = resposta.getContentAsString(StandardCharsets.UTF_8);
-        assertThat(csv).startsWith("﻿Código interno;Peça;Unidade;Saldo disponível;Ponto de pedido;");
-        assertThat(csv).contains("\"" + nome + "\";UN;0;2,5;10\r\n");
+        assertThat(csv).startsWith("﻿Código interno;Part number;Peça;Unidade;Saldo disponível;Ponto de pedido;");
+        assertThat(csv).contains(";PN-CSV-1;\"" + nome + "\";UN;0;2,5;10\r\n");
     }
 
     @Test

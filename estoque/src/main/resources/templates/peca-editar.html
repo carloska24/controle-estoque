@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editar peça - Controle de estoque de peças - Manutenção SMT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100">
+  <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+  <main class="max-w-4xl mx-auto p-4 sm:p-6">
+    <a th:href="@{/pecas}" class="inline-flex items-center h-11 text-sm font-medium text-indigo-700 hover:underline">← Voltar para as peças</a>
+    <h1 class="text-xl font-semibold text-slate-800 mt-1 mb-1">Editar peça</h1>
+    <p class="text-sm text-slate-500 mb-4">
+      Código <span class="font-codigo font-semibold text-slate-700" th:text="${peca.codigoInterno}">P-00001</span>
+      <span th:if="${!peca.ativo}" class="font-semibold text-red-600"> · desativada</span>
+      <span class="block sm:inline"> · o código e a foto não mudam por aqui.</span>
+    </p>
+
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+      <p th:if="${erro}" class="mb-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"
+         th:text="${erro}">Erro</p>
+
+      <form th:action="@{/pecas/{id}/editar(id=${peca.id})}" method="post" data-sem-enter
+            class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2">
+          <label for="nome" class="block text-xs font-medium text-slate-500 mb-1">Nome *</label>
+          <input id="nome" type="text" name="nome" required th:value="${peca.nome}"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+
+        <div>
+          <label for="codigoBarras" class="block text-xs font-medium text-slate-500 mb-1">Código de barras</label>
+          <input id="codigoBarras" type="text" name="codigoBarras" th:value="${peca.codigoBarras}"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-codigo focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+        <div>
+          <label for="partNumber" class="block text-xs font-medium text-slate-500 mb-1">Part number</label>
+          <input id="partNumber" type="text" name="partNumber" th:value="${peca.partNumber}"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-codigo focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+
+        <div>
+          <label for="unidade" class="block text-xs font-medium text-slate-500 mb-1">Unidade</label>
+          <!-- Com histórico a unidade fica travada: trocar UN por Metro mudaria o sentido das quantidades antigas -->
+          <select id="unidade" name="unidade" th:disabled="${temHistorico}"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:bg-slate-100 disabled:text-slate-500">
+            <option value="UN" th:selected="${peca.unidade == 'UN'}">UN</option>
+            <option value="M" th:selected="${peca.unidade == 'M'}">Metro</option>
+            <option value="L" th:selected="${peca.unidade == 'L'}">Litro</option>
+            <option value="CX" th:selected="${peca.unidade == 'CX'}">Caixa</option>
+          </select>
+          <p th:if="${temHistorico}" class="text-xs text-slate-400 mt-1">Travada: a peça já tem movimentações.</p>
+        </div>
+        <div>
+          <label for="fabricanteId" class="block text-xs font-medium text-slate-500 mb-1">Fabricante</label>
+          <select id="fabricanteId" name="fabricanteId"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="">Nenhum</option>
+            <option th:each="f : ${fabricantes}" th:value="${f.id}" th:text="${f.nome}"
+                    th:selected="${peca.fabricanteId != null and peca.fabricanteId == f.id}">Fabricante</option>
+          </select>
+        </div>
+
+        <div>
+          <span class="block text-xs font-medium text-slate-500 mb-1">Fornecedores</span>
+          <div class="border border-slate-300 rounded-lg px-3 py-2 max-h-40 overflow-y-auto space-y-1">
+            <label th:each="f : ${fornecedores}" class="flex items-center gap-2 min-h-[2.25rem] text-sm text-slate-600">
+              <input type="checkbox" name="fornecedorIds" th:value="${f.id}" th:checked="${fornecedoresLigados.contains(f.id)}"
+                     class="w-5 h-5" />
+              <span th:text="${f.nome}">Fornecedor</span>
+            </label>
+            <p th:if="${#lists.isEmpty(fornecedores)}" class="text-xs text-slate-400">Nenhum cadastrado.</p>
+          </div>
+        </div>
+        <div>
+          <span class="block text-xs font-medium text-slate-500 mb-1">Máquinas compatíveis</span>
+          <div class="border border-slate-300 rounded-lg px-3 py-2 max-h-40 overflow-y-auto space-y-1">
+            <label th:each="m : ${maquinas}" class="flex items-center gap-2 min-h-[2.25rem] text-sm text-slate-600">
+              <input type="checkbox" name="maquinaIds" th:value="${m.id}" th:checked="${maquinasLigadas.contains(m.id)}"
+                     class="w-5 h-5" />
+              <span th:text="${m.nome}">Máquina</span>
+            </label>
+            <p th:if="${#lists.isEmpty(maquinas)}" class="text-xs text-slate-400">Nenhuma cadastrada.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 min-h-[2.75rem]">
+          <input type="checkbox" id="controlaValidade" name="controlaValidade" value="true"
+                 th:checked="${peca.controlaValidade}" class="w-5 h-5" />
+          <label for="controlaValidade" class="text-sm text-slate-600">Controla validade</label>
+        </div>
+        <div></div>
+
+        <div>
+          <label for="pontoPedido" class="block text-xs font-medium text-slate-500 mb-1">Ponto de pedido</label>
+          <input id="pontoPedido" type="number" step="0.001" min="0" name="pontoPedido" th:value="${peca.pontoPedido}"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+        <div>
+          <label for="qtdSugerida" class="block text-xs font-medium text-slate-500 mb-1">Quantidade sugerida de compra</label>
+          <input id="qtdSugerida" type="number" step="0.001" min="0" name="qtdSugerida" th:value="${peca.qtdSugerida}"
+                 class="w-full rounded-lg border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+
+        <div class="sm:col-span-2 flex flex-col-reverse sm:flex-row gap-3">
+          <a th:href="@{/pecas}"
+             class="inline-flex items-center justify-center h-12 px-6 rounded-lg border border-slate-300 text-slate-700 font-medium hover:bg-slate-50">
+            Cancelar
+          </a>
+          <button type="submit"
+                  class="h-12 px-8 rounded-lg bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-semibold hover:brightness-110">
+            Salvar alterações
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script>
+    // O leitor USB termina cada leitura com Enter. Nos formularios marcados com data-sem-enter o Enter
+    // NAO envia: so passa para o proximo campo. A peca so e gravada ao clicar no botao.
+    document.querySelectorAll('form[data-sem-enter]').forEach(function (form) {
+      form.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || e.target.tagName !== 'INPUT'
+            || ['submit', 'button', 'file'].indexOf(e.target.type) >= 0) { return; }
+        e.preventDefault();
+        var campos = Array.prototype.filter.call(form.elements, function (el) {
+          return !el.disabled && ['hidden', 'file', 'submit', 'button'].indexOf(el.type) < 0;
+        });
+        var i = campos.indexOf(e.target);
+        if (i >= 0 && i < campos.length - 1) { campos[i + 1].focus(); }
+      });
+    });
+  </script>
+</body>
+</html>
